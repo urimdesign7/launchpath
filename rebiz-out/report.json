@@ -1,0 +1,384 @@
+{
+  "schema": "rebiz/report@1",
+  "meta": {
+    "target": {
+      "name": "플랜포지 · 사업계획서와 지원사업 매칭",
+      "kind": "web-service",
+      "url": "https://planforge-web-flame.vercel.app/",
+      "relation": "third-party"
+    },
+    "analyzed_at": "2026-12-02",
+    "analyst": "최부장 (reversebusiness 스킬)",
+    "depth": {
+      "mode": "precise",
+      "reached": "flow",
+      "steps": [
+        {
+          "key": "surface",
+          "state": "done",
+          "note": "헤드리스 Chrome 임시 프로필로 그려진 첫 페이지 텍스트와 구조를 읽음 (4385자)"
+        },
+        {
+          "key": "flow",
+          "state": "done",
+          "note": "펼치기 1번 (접힌 글 1), 바깥 호스트 1곳(jsDelivr) 확인"
+        },
+        {
+          "key": "code",
+          "state": "skipped",
+          "note": "이용약관 링크를 찾지 못해 속 읽기(코드 분석)는 건너뜀"
+        }
+      ]
+    },
+    "read": {
+      "mode": "rendered",
+      "chars": 4385,
+      "html_chars": 3723,
+      "thin": false
+    },
+    "scope": "공개된 첫 페이지(/) 1장과 robots.txt를 2초 이상 간격으로 읽었다. 로그인, 가입, 결제, 폼 제출은 하지 않았고 약관이 확인되지 않아 코드 분석은 건너뛰었다.",
+    "method": [
+      "robots.txt 먼저 확인",
+      "공개 HTML GET 수신",
+      "헤드리스 Chrome 임시 프로필로 그려진 첫 화면 읽기",
+      "흐름 읽기: 펼치기 1회 및 바깥 요청 호스트 이름 기록",
+      "collect.mjs 초안 기반 6칸 사업 해부 및 클린룸 명세 작성"
+    ],
+    "terms": {
+      "status": "not-found",
+      "note": "robots.txt 응답은 404였고, 첫 화면에서 별도 이용약관 링크를 찾지 못해 코드 분석을 하지 않았다.",
+      "evidence": [
+        "E2",
+        "E1"
+      ]
+    },
+    "one_line": "초기 아이디어를 정부지원사업 평가 양식에 맞춘 사업계획서·발표자료(PPTX) 초안으로 바꾸고 공고 매칭을 안내하는 창업 지원 웹 서비스"
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "type": "url",
+      "ref": "https://planforge-web-flame.vercel.app/",
+      "note": "첫 페이지. 헤드리스 Chrome 임시 프로필로 열어 그려진 텍스트(4385자)와 구역 배치, 버튼·탭 구성을 확인함.",
+      "seen_at": "2026-12-02",
+      "seen": "page"
+    },
+    {
+      "id": "E2",
+      "type": "url",
+      "ref": "https://planforge-web-flame.vercel.app/robots.txt",
+      "note": "robots.txt 없음(응답 404).",
+      "seen_at": "2026-12-02",
+      "seen": "page"
+    },
+    {
+      "id": "E3",
+      "type": "doc",
+      "ref": "evidence/03_flow.json",
+      "note": "흐름 읽기 기록. 펼치기 1번, 외부 호스트 1곳(CDN jsDelivr) 요청 시도 확인.",
+      "seen_at": "2026-12-02",
+      "seen": "flow"
+    }
+  ],
+  "sections": {
+    "money": {
+      "customer": [
+        {
+          "text": "정부지원사업이나 R&D 공고 지원을 준비하며 사업계획서와 발표자료가 필요한 예비창업자 및 초기 창업가.",
+          "status": "observed",
+          "evidence": [
+            "E1"
+          ]
+        },
+        {
+          "text": "전문위원·교수 약력을 내세운 상담신청 모달이 있어, 문서 작성 이후 멘토링·자문을 찾는 창업가도 핵심 고객일 것으로 추정된다.",
+          "status": "inferred",
+          "evidence": [
+            "E1"
+          ]
+        }
+      ],
+      "problem": [
+        {
+          "text": "창업 아이디어는 있으나 문제인식·실현가능성·성장전략·팀구성 등 지원사업 평가표 기준과 공식 통계 출처를 맞춰 문서를 쓰기 어렵다.",
+          "status": "observed",
+          "evidence": [
+            "E1"
+          ]
+        },
+        {
+          "text": "사업계획서 본문을 발표 시간과 슬라이드 장 수에 맞춰 심사위원용 PPTX로 다시 정리하는 작업에 품이 많이 든다.",
+          "status": "observed",
+          "evidence": [
+            "E1"
+          ]
+        }
+      ],
+      "price": [
+        {
+          "text": "첫 화면에는 가격표나 결제 금액이 표시되지 않아 무료·유료 구간과 단가는 확인되지 않는다.",
+          "status": "unknown",
+          "evidence": []
+        },
+        {
+          "text": "AI 작성·AI 발표자료 재구성·새 아이디어 저장은 로그인 뒤 열리며, 별도의 상담신청 창구가 있어 유료 플랜 또는 오프라인 자문으로 이어질 가능성이 추정된다.",
+          "status": "inferred",
+          "evidence": [
+            "E1"
+          ]
+        }
+      ],
+      "revenue": []
+    },
+    "flow": {
+      "steps": [
+        {
+          "stage": "arrive",
+          "label": "유입",
+          "text": "첫 페이지(/)에서 '아이디어를 사업계획서로, 계획을 지원 기회로'라는 핵심 메시지와 전문가 약력, 상담신청 버튼을 본다. 외부 유입 채널은 밖에서 보이지 않는다.",
+          "status": "observed",
+          "evidence": [
+            "E1"
+          ]
+        },
+        {
+          "stage": "first_value",
+          "label": "첫 가치",
+          "text": "로그인 전에도 9대 필수 작성사항, 4파트 20개 항목 구조, 공식 자료원(K-Startup·KOSIS·기업마당·국가법령정보센터) 안내, 프롬프트 복사, 기존 문서(HWP/PDF/DOCX 등) 본문 파싱을 바로 살펴볼 수 있다.",
+          "status": "observed",
+          "evidence": [
+            "E1"
+          ]
+        },
+        {
+          "stage": "signup",
+          "label": "가입",
+          "text": "새 아이디어 등록·저장, AI 사업계획서 작성, AI 발표자료 재구성을 실행하려 하면 로그인·회원가입을 요구한다.",
+          "status": "observed",
+          "evidence": [
+            "E1"
+          ]
+        },
+        {
+          "stage": "payment",
+          "label": "결제",
+          "text": "첫 화면에서 직접적인 결제 버튼이나 요금제는 보이지 않아 과금 시점과 결제 수단은 알 수 없다.",
+          "status": "unknown",
+          "evidence": []
+        },
+        {
+          "stage": "return",
+          "label": "다시 오기",
+          "text": "상단에 '내 프로젝트' 탭이 있고 내려받은 PPTX 파일을 이어서 편집할 수 있게 안내하나, 로그인 뒤 알림이나 재방문 유인 장치는 확인되지 않는다.",
+          "status": "inferred",
+          "evidence": [
+            "E1"
+          ]
+        }
+      ]
+    },
+    "map": {
+      "screens": [
+        {
+          "name": "단일 웹 앱 첫 화면 (/)",
+          "purpose": "상단 탭 전환으로 작성 매뉴얼 학습부터 초안 입력, 발표자료 구성, 공고·지원사업 탐색 안내까지 한 화면에서 흐름을 연결한다.",
+          "features": [
+            "상단 메뉴 탭: 작성방식, 사업계획서 작성, PPT작성, 공고 검색, 공식 양식, 지원사업 매칭, R&D 매칭, 내 프로젝트",
+            "작성방식 매뉴얼: 9대 필수 작성사항, 4개 파트 20개 항목, 검증 원칙, 공식 자료원 4종 링크 안내, 제출 전 체크리스트",
+            "사업계획서 작성: 프롬프트 생성/복사, 기존 초안 파일(HWP/HWPX/PDF/DOCX/MD/TXT) 첨부 파싱, 아이디어 등록(로그인 필요)",
+            "PPT작성: 발표 대상·시간·슬라이드 수 설정 후 AI 재구성 및 PPTX 다운로드(로그인 필요)",
+            "상담신청 모달 및 로그인·회원가입 진입"
+          ],
+          "status": "observed",
+          "evidence": [
+            "E1"
+          ]
+        }
+      ]
+    },
+    "tech": {
+      "items": [
+        {
+          "layer": "호스팅 및 렌더링",
+          "text": "Vercel(server: Vercel) 위에서 동작하며, 초기 HTML(3723자) 이후 브라우저 스크립트(22개)로 화면을 그리는(4385자) SPA 구조다.",
+          "status": "observed",
+          "evidence": [
+            "E1"
+          ]
+        },
+        {
+          "layer": "외부 자원",
+          "text": "jsDelivr CDN에 요청을 보낸다. 화면 문구상 PPT 재구성 시 OpenAI API로 텍스트를 보낸다고 안내한다.",
+          "status": "observed",
+          "evidence": [
+            "E1",
+            "E3"
+          ]
+        },
+        {
+          "layer": "문서 파싱·생성",
+          "text": "HWP/HWPX/PDF/DOCX 파일 읽기 및 PPTX 내려받기 기능을 제공한다.",
+          "status": "observed",
+          "evidence": [
+            "E1"
+          ]
+        },
+        {
+          "layer": "백엔드 및 DB",
+          "text": "회원 인증, 프로젝트 저장, 공고 검색 데이터 수집 방식은 밖에서 보이지 않는다.",
+          "status": "unknown",
+          "evidence": []
+        }
+      ]
+    },
+    "unknowns": [
+      {
+        "question": "수익 모델과 요금제 (무료 한도, 유료 구독 또는 건당 결제 여부)",
+        "why": "첫 화면에 가격표나 결제 버튼이 없고 로그인 뒤 화면은 열지 않았다.",
+        "next": "이용약관·요금 안내 페이지가 추가되거나 서비스 측 공개 안내가 있을 때 확인한다."
+      },
+      {
+        "question": "실제 사용자 수, 매출, 지원사업 선정률 등 성과 지표",
+        "why": "공개된 수치 출처가 없다.",
+        "next": "공식 보도자료나 공개 사례가 확인될 때만 출처 주소와 함께 적는다."
+      },
+      {
+        "question": "로그인 뒤 '공고 검색', '지원사업 매칭', 'R&D 매칭', '내 프로젝트'의 실제 동작",
+        "why": "로그인·가입 장벽 뒤의 화면은 수집 규칙상 열지 않았다.",
+        "next": "서비스 측이 공개한 데모 영상이나 도움말 문서가 있는지 확인한다."
+      },
+      {
+        "question": "이용약관 및 개인정보처리방침 내용",
+        "why": "첫 화면과 robots.txt에서 약관 경로를 찾지 못했다.",
+        "next": "사용자가 직접 서비스 하단이나 가입 화면에서 약관 주소를 확인한다."
+      }
+    ],
+    "my_version": {
+      "working_name": "런치패스 (LaunchPath)",
+      "same_problem": "한국의 예비·초기 창업가가 막연한 아이디어를 검증된 고객 문제, 현실적인 수익 산식, 실행 가능한 사업계획으로 구체화하고 적합한 자금 조달 경로를 찾는 데 겪는 막막함을 해결한다.",
+      "who": "IT SaaS, 이커머스, 로컬·1인 창업을 준비하거나 초기 매출·정부지원사업(예창패·초창패·정책자금)을 동시에 노리는 한국 초기 창업가",
+      "mvp": [
+        "한국 창업 트랙 선택기 (IT·SaaS / 커머스 / 로컬·소상공인 / R&D 기술창업별 맞춤 설계)",
+        "글쓰기 전 한국형 단위경제(Unit Economics) & 손익분기점 시뮬레이터 (4대보험·임차료·수수료·부가세 반영)",
+        "문제-고객-해결책-수익 산식을 단계별로 채우는 모듈형 사업 설계 캔버스 (실시간 JSON/마크다운 내보내기)",
+        "한국 공식 데이터·공고 연결 허브 및 D-Day 지원사업 마감 캘린더 (예창패·초창패·신보·기보·소진공)",
+        "제출·런칭 전 주간 실행 마일스톤 & 고객 인터뷰 10건 검증 트래커"
+      ],
+      "differences": [
+        {
+          "title": "서류 문장보다 '숫자와 단위경제'를 먼저 검증",
+          "text": "빈 문서에 미사여구를 채우기 전에 객단가, 변동비, 4대보험·고정비, 고객획득비용을 먼저 계산해 손익분기점이 나오는 사업 구조만 계획서로 넘긴다."
+        },
+        {
+          "title": "정부지원사업 외 로컬·1인·커머스 트랙 분리",
+          "text": "R&D·지원사업 합격용 단일 포맷이 아니라, 한국 창업가의 업종(SaaS·커머스·로컬)과 자금 경로(지원사업·정책자금·부트스트래핑)에 맞춘 체크리스트를 제공한다."
+        },
+        {
+          "title": "단발성 작성이 아닌 주간 실행·인터뷰 트래커",
+          "text": "계획서 초안을 만든 뒤 고객 인터뷰 10건, 랜딩페이지 수요 테스트, 공고 마감 D-Day까지 주간 실행 마일스톤으로 이어지게 설계한다."
+        }
+      ],
+      "not_taken": [
+        "대상 서비스의 이름, 도메인, 제작자 약력·연락처, 이미지 에셋",
+        "HWP/HWPX 바이너리 파서 및 서버 측 OpenAI 유료 결제/인증 벽",
+        "문구·배치·색상 및 샘플 텍스트 일체"
+      ]
+    }
+  },
+  "skeleton": {
+    "note": "첫 화면의 구역 순서와 세로 비중을 내 말로 정리한 뼈대. 원본의 문구나 이미지는 넣지 않았다.",
+    "evidence": [
+      "E1"
+    ],
+    "blocks": [
+      {
+        "name": "핵심 가치와 행동 유도 상단",
+        "role": "attract",
+        "weight": 265,
+        "kind": "headline",
+        "status": "inferred",
+        "mine": "#sec-hero"
+      },
+      {
+        "name": "기능 영역 전환 탭 메뉴",
+        "role": "other",
+        "weight": 51,
+        "kind": "nav",
+        "status": "inferred",
+        "mine": "#sec-nav"
+      },
+      {
+        "name": "3단계 시작 가이드 요약",
+        "role": "value",
+        "weight": 295,
+        "kind": "list",
+        "status": "inferred",
+        "mine": "#sec-guide"
+      },
+      {
+        "name": "사업 설계 필수 점검 9항목",
+        "role": "value",
+        "weight": 704,
+        "kind": "text",
+        "status": "inferred",
+        "mine": "#sec-essentials"
+      },
+      {
+        "name": "4단계 전체 구조 목차",
+        "role": "value",
+        "weight": 719,
+        "kind": "list",
+        "status": "inferred",
+        "mine": "#sec-structure"
+      },
+      {
+        "name": "근거·수치 검증 원칙 안내",
+        "role": "value",
+        "weight": 245,
+        "kind": "text",
+        "status": "inferred",
+        "mine": "#sec-principles"
+      },
+      {
+        "name": "단계별 산출물 및 계산 시뮬레이터",
+        "role": "value",
+        "weight": 334,
+        "kind": "list",
+        "status": "inferred",
+        "mine": "#sec-simulator"
+      },
+      {
+        "name": "핵심 평가·검증 포인트 요약",
+        "role": "value",
+        "weight": 334,
+        "kind": "text",
+        "status": "inferred",
+        "mine": "#sec-checkpoints"
+      },
+      {
+        "name": "공식 통계·공고 자료원 연결",
+        "role": "value",
+        "weight": 411,
+        "kind": "text",
+        "status": "inferred",
+        "mine": "#sec-sources"
+      },
+      {
+        "name": "실행 전 최종 체크리스트",
+        "role": "value",
+        "weight": 472,
+        "kind": "list",
+        "status": "inferred",
+        "mine": "#sec-checklist"
+      },
+      {
+        "name": "자주 묻는 질문 및 상담·전환",
+        "role": "pay",
+        "weight": 120,
+        "kind": "faq",
+        "status": "inferred",
+        "mine": "#sec-faq"
+      }
+    ]
+  }
+}

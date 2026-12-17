@@ -1,0 +1,2440 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>reversebusiness</title>
+<style>
+/* reversebusiness viewer. 검정 x 골드, 얇은 산세리프 + 모노. 외부 글꼴과 CDN 없음. */
+:root {
+  --bg: #07080A;
+  --panel: #0D0F12;
+  --panel-2: #14171C;
+  --line: rgba(214, 137, 42, 0.22);
+  --line-soft: rgba(235, 226, 210, 0.09);
+  --ivory: #EBE2D2;
+  --ivory-dim: #B9B1A3;
+  --mute: #8A8478;
+  --gold: #D6892A;
+  --gold-hi: #F2B45A;
+  --gold-fill: rgba(214, 137, 42, 0.10);
+  --sans: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Helvetica Neue", system-ui, sans-serif;
+  --mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --gutter: 32px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ivory);
+  font-family: var(--sans);
+  font-weight: 300;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+[hidden] { display: none !important; }
+a { color: var(--gold-hi); text-decoration: none; border-bottom: 1px solid rgba(242, 180, 90, 0.35); }
+a:hover { border-bottom-color: var(--gold-hi); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 1px solid var(--gold-hi); outline-offset: 3px; }
+
+.page { max-width: 1480px; margin: 0 auto; padding: 0 var(--gutter) 56px; }
+
+/* ---------- top bar ---------- */
+.top {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 22px 0 18px; border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em; color: var(--ivory-dim); min-width: 0; }
+.brand-mark { width: 3px; height: 14px; background: var(--gold); flex: none; }
+.brand-name { color: var(--ivory); white-space: nowrap; }
+.brand-sep { color: var(--mute); }
+.brand-kit { color: var(--gold); white-space: nowrap; }
+.top-tools { display: flex; gap: 8px; flex: none; }
+.tool {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--ivory-dim);
+  padding: 7px 12px; border: 1px solid var(--line-soft); border-radius: 2px;
+}
+.tool:hover { color: var(--ivory); border-color: var(--line); }
+
+/* ---------- empty state ---------- */
+.empty {
+  margin: 12vh auto 0; max-width: 640px; text-align: center;
+  padding: 56px 28px; border: 1px dashed var(--line); border-radius: 4px;
+}
+.empty.drag { background: var(--gold-fill); border-color: var(--gold); }
+.empty h1 { font-weight: 200; font-size: clamp(26px, 4vw, 38px); line-height: 1.25; margin: 10px 0 12px; letter-spacing: -0.01em; }
+.empty-sub { color: var(--ivory-dim); margin: 0 0 26px; }
+.pick { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; color: var(--bg); background: var(--gold); padding: 11px 22px; border-radius: 2px; }
+.pick:hover { background: var(--gold-hi); }
+.empty-err { color: var(--gold-hi); font-size: 13px; min-height: 1.6em; margin: 18px 0 0; }
+
+.eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 0.24em; color: var(--gold); margin: 0; text-transform: uppercase; }
+
+/* ---------- hero ---------- */
+.hero { padding: 34px 0 6px; }
+.hero h1 { font-weight: 200; font-size: clamp(38px, 4.6vw, 68px); line-height: 1.06; letter-spacing: -0.025em; margin: 12px 0 14px; }
+.one-line { font-size: clamp(16px, 1.5vw, 20px); line-height: 1.55; color: var(--ivory); margin: 0 0 22px; max-width: 46em; }
+.one-line.is-empty { color: var(--mute); font-size: 15px; }
+.thin-note { margin: 0 0 22px; padding: 10px 14px; max-width: 60em; font-size: 13px; line-height: 1.6; color: var(--ivory-dim); border: 1px dashed var(--gold); border-radius: 3px; background: var(--gold-fill); }
+.thin-note b { font-weight: 400; color: var(--gold-hi); }
+/* 읽은 깊이: 겉, 흐름, 속 */
+.depth { margin: 0 0 20px; }
+.depth-title { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.2em; color: var(--mute); margin: 0 0 8px; }
+.depth-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.depth-step { padding: 12px 14px 12px; border: 1px solid var(--line-soft); border-top: 2px solid var(--gold); border-radius: 3px; background: var(--panel); min-width: 0; }
+.depth-step.partial { border-top-style: dashed; }
+.depth-step.skipped, .depth-step.blocked, .depth-step.failed { border: 1px dashed rgba(138, 132, 120, 0.6); background: none; color: var(--ivory-dim); }
+.depth-head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 2px; flex-wrap: wrap; }
+.depth-no { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--gold); }
+.depth-head b { font-weight: 300; font-size: 17px; }
+.depth-state { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; margin-left: auto; padding: 1px 6px; border-radius: 2px; color: #07080A; background: var(--gold); white-space: nowrap; }
+.depth-step.partial .depth-state { background: none; color: var(--gold-hi); border: 1px solid var(--gold); }
+.depth-step.skipped .depth-state, .depth-step.blocked .depth-state, .depth-step.failed .depth-state { background: none; color: var(--ivory-dim); border: 1px dashed var(--mute); }
+.depth-sub { margin: 0; font-size: 12.5px; color: var(--mute); }
+.depth-note { margin: 6px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--ivory-dim); }
+html[lang="ko"] .depth-state { font-family: var(--sans); letter-spacing: 0; font-size: 11px; }
+.tally-code { margin: 10px 0 0; font-size: 12px; color: var(--mute); line-height: 1.6; }
+.idx-c.code i { background: none; border: 1px dotted var(--gold); }
+.screen-code { border-top: 1px dashed var(--gold); }
+.features.code-routes li { background: none; border: 1px dashed rgba(214, 137, 42, 0.5); color: var(--ivory-dim); font-family: var(--mono); font-size: 11.5px; }
+.ev-row.seen-flow .ev-id, .ev-row.seen-code .ev-id { text-decoration: underline dotted; }
+.flow-services { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; font-size: 13px; color: var(--ivory-dim); }
+.flow-services-title { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.16em; color: var(--mute); }
+.svc { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 6px; max-width: 100%; }
+.svc > * { white-space: nowrap; flex: none; }
+.flow-services-title { white-space: nowrap; flex: none; }
+.svc-kind { color: var(--gold); font-size: 12px; }
+.svc-name { color: var(--ivory); border: 1px solid var(--line-soft); border-radius: 2px; padding: 1px 7px; font-size: 12.5px; }
+.svc.code .svc-name { border: 1px dashed var(--gold); color: var(--ivory-dim); }
+.svc-seen { font-size: 11px; color: var(--mute); }
+.fnode-svc { display: flex; flex-wrap: wrap; gap: 4px; }
+.fnode-svc span { font-size: 11.5px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 2px; color: var(--gold-hi); }
+.fnode-svc span.code { border-style: dashed; color: var(--ivory-dim); }
+html[lang="ko"] .flow-services-title { font-family: var(--sans); letter-spacing: 0.02em; font-size: 12px; }
+.facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); column-gap: 56px; align-items: end; margin-top: 26px; padding: 26px 0 30px; border-top: 1px solid var(--line); }
+.meta { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 7px 18px; font-size: 13px; }
+.meta dt { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.16em; color: var(--mute); padding-top: 3px; white-space: nowrap; }
+.meta dd { margin: 0; color: var(--ivory-dim); }
+.meta dd.own { color: var(--gold-hi); }
+
+.tally { border: 1px solid var(--line); border-radius: 4px; padding: 22px 22px 18px; background: var(--panel); }
+.tally-title { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.2em; color: var(--mute); margin: 0 0 14px; }
+.tally-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.tally-num b { display: block; font-family: var(--mono); font-weight: 300; font-size: 44px; line-height: 1; letter-spacing: -0.03em; }
+.tally-num span { display: block; margin-top: 8px; font-size: 12.5px; color: var(--ivory-dim); }
+.tally-num.inferred b { color: var(--gold-hi); }
+.tally-num.unknown b { color: var(--mute); }
+.tally-bar { display: flex; height: 6px; margin: 18px 0 12px; gap: 3px; }
+.tally-bar i { display: block; height: 100%; min-width: 4px; }
+.tally-bar .observed { background: var(--ivory); }
+.tally-bar .inferred { background: var(--gold); }
+.tally-bar .unknown { background: repeating-linear-gradient(90deg, var(--mute) 0 4px, transparent 4px 8px); }
+.tally-note { font-size: 12.5px; color: var(--ivory-dim); margin: 0; }
+.tally-note b { font-weight: 400; color: var(--ivory); }
+
+/* ---------- index strip: six cells at a glance ---------- */
+.index { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 4px; margin: 0 0 14px; background: var(--panel); }
+.idx { display: block; padding: 14px 16px 13px; border: 0; border-left: 1px solid var(--line-soft); color: var(--ivory); min-width: 0; }
+.idx:first-child { border-left: 0; }
+.idx:hover { background: var(--gold-fill); border-bottom: 0; }
+.idx-no { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--gold); display: block; }
+.idx-title { display: block; font-size: 14.5px; font-weight: 400; margin: 3px 0 8px; line-height: 1.35; }
+.idx-counts { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 11.5px; color: var(--ivory-dim); }
+.idx-c { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.idx-c i { width: 7px; height: 7px; background: var(--ivory); display: inline-block; }
+.idx-c.inferred i { background: var(--gold); }
+.idx-c.unknown i { background: none; border: 1px dashed var(--ivory-dim); }
+.idx-c.unknown { color: var(--ivory); }
+.idx-c.zero { opacity: 0.38; }
+
+/* 한글 라벨은 모노 대신 산세리프로 (자간을 벌리면 읽기 어렵다) */
+html[lang="ko"] .lab { font-family: var(--sans); letter-spacing: 0.02em; font-size: 12px; font-weight: 400; }
+html[lang="ko"] .st { font-family: var(--sans); letter-spacing: 0; font-size: 10.5px; font-weight: 400; }
+html[lang="ko"] .tech-layer.lab { padding-top: 9px; }
+html[lang="ko"] .tool { font-family: var(--sans); letter-spacing: 0; font-size: 12px; }
+html[lang="ko"] .pick { font-family: var(--sans); letter-spacing: 0.02em; font-size: 13.5px; font-weight: 400; }
+
+/* ---------- grid of six cells ---------- */
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+.cell { background: var(--panel); border: 1px solid var(--line-soft); border-top: 1px solid var(--line); border-radius: 4px; padding: 22px 22px 24px; min-width: 0; }
+.cell.wide-2 { grid-column: span 2; }
+.cell.wide-3 { grid-column: span 3; }
+.cell-head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: baseline; margin-bottom: 18px; }
+.cell-no { font-family: var(--mono); font-weight: 300; font-size: 30px; line-height: 1; color: var(--gold); letter-spacing: -0.02em; }
+.cell-en { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.22em; color: var(--mute); display: block; margin-bottom: 3px; }
+.cell-title { font-size: 19px; font-weight: 300; line-height: 1.3; margin: 0; letter-spacing: -0.01em; }
+
+.group { margin-top: 16px; }
+.group:first-of-type { margin-top: 0; }
+.group-label { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.18em; color: var(--gold); margin: 0 0 8px; }
+.group-empty { font-size: 13.5px; color: var(--mute); margin: 0; padding: 9px 12px; border: 1px dashed rgba(138, 132, 120, 0.5); border-radius: 3px; }
+
+/* claim row: status rail on the left */
+.claim { position: relative; padding: 7px 0 7px 14px; border-left: 2px solid var(--ivory); margin: 0 0 6px; }
+.claim.inferred { border-left-color: var(--gold); }
+.claim.unknown { border-left: 2px dashed var(--mute); color: var(--ivory-dim); background: repeating-linear-gradient(135deg, rgba(138, 132, 120, 0.07) 0 6px, transparent 6px 12px); padding-right: 8px; }
+.claim.code { border-left: 2px dotted var(--gold); color: var(--ivory-dim); }
+.claim-text { margin: 0; font-size: 14.5px; line-height: 1.6; }
+.claim-tags { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; vertical-align: 2px; margin-left: 4px; }
+
+.st { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; padding: 2px 6px; border-radius: 2px; white-space: nowrap; }
+.st.observed { color: var(--bg); background: var(--ivory); }
+.st.inferred { color: var(--gold-hi); border: 1px solid var(--gold); }
+.st.unknown { color: var(--ivory-dim); border: 1px dashed var(--mute); }
+.st.code { color: var(--gold-hi); border: 1px dashed var(--gold); background: rgba(214, 137, 42, 0.06); }
+.ev { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; color: var(--ivory-dim); padding: 2px 5px; border: 1px solid var(--line-soft); border-radius: 2px; }
+.ev:hover { color: var(--gold-hi); border-color: var(--gold); }
+
+/* 02 flow */
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.step { position: relative; padding: 0 0 16px 38px; counter-increment: step; }
+.step::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: 1px; font-family: var(--mono); font-size: 11px; color: var(--mute); }
+.step::after { content: ""; position: absolute; left: 7px; top: 24px; bottom: 2px; width: 1px; background: var(--line-soft); }
+.step:last-child { padding-bottom: 0; }
+.step:last-child::after { display: none; }
+.step-label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 14.5px; font-weight: 400; }
+.stage { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; color: var(--gold); border: 1px solid var(--line); padding: 2px 6px; border-radius: 2px; white-space: nowrap; }
+.step .claim { margin: 0; }
+
+/* 03 map */
+.screen { padding: 12px 0; border-top: 1px solid var(--line-soft); }
+.screen:first-child { border-top: 0; padding-top: 0; }
+.screen:last-child { padding-bottom: 0; }
+.screen-name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; font-weight: 400; margin: 0 0 2px; }
+.screen-purpose { margin: 0 0 7px; font-size: 13.5px; color: var(--ivory-dim); }
+.screen-name .claim-tags { margin-left: auto; }
+.features { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.features li { font-size: 12.5px; color: var(--ivory); background: var(--panel-2); padding: 3px 8px; border-radius: 2px; }
+
+/* 04 tech */
+.tech-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 12px; padding: 9px 0; border-top: 1px solid var(--line-soft); }
+.tech-row:first-child { border-top: 0; padding-top: 0; }
+.tech-layer { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; color: var(--gold); padding-top: 11px; }
+.tech-row .claim { margin: 0; }
+
+/* 05 evidence + unknowns */
+.split { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); gap: 22px; align-items: start; }
+.unknown-box { border: 1px dashed var(--mute); border-radius: 4px; padding: 16px 16px 6px; background: repeating-linear-gradient(135deg, rgba(138, 132, 120, 0.06) 0 8px, transparent 8px 16px); }
+.box-label { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.18em; margin: 0 0 12px; display: flex; justify-content: space-between; gap: 10px; }
+.unknown-box .box-label { color: var(--ivory); }
+.ledger .box-label { color: var(--gold); }
+.box-label span { color: var(--mute); }
+.unk { padding: 0 0 12px; margin: 0 0 12px; border-bottom: 1px solid var(--line-soft); }
+.unk:last-child { border-bottom: 0; margin-bottom: 0; }
+.unk-q { margin: 0 0 4px; font-size: 14.5px; font-weight: 400; color: var(--ivory); }
+.unk-q::before { content: "?"; font-family: var(--mono); color: var(--mute); margin-right: 8px; }
+.unk-line { margin: 0; font-size: 13px; color: var(--ivory-dim); }
+.unk-line b { font-family: var(--mono); font-weight: 400; font-size: 10.5px; letter-spacing: 0.12em; color: var(--mute); margin-right: 6px; }
+.unk-from { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; color: var(--mute); margin-right: 6px; }
+
+.ev-row { display: grid; grid-template-columns: 34px 52px minmax(0, 1fr); column-gap: 8px; padding: 8px 6px; border-top: 1px solid var(--line-soft); font-size: 13px; scroll-margin-top: 20px; }
+.ev-row:first-of-type { border-top: 0; }
+.ev-row.flash { background: var(--gold-fill); outline: 1px solid var(--gold); }
+.ev-id { font-family: var(--mono); font-size: 11px; color: var(--gold-hi); padding-top: 2px; }
+.ev-type { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; color: var(--mute); padding-top: 3px; text-transform: uppercase; }
+.ev-ref { margin: 0; font-family: var(--mono); font-size: 12px; color: var(--ivory); word-break: break-all; }
+.ev-note { margin: 2px 0 0; color: var(--ivory-dim); font-size: 12.5px; line-height: 1.55; }
+
+/* 06 my version */
+.spec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 26px; }
+.spec-name { font-size: 28px; font-weight: 200; letter-spacing: -0.015em; margin: 0 0 18px; line-height: 1.2; }
+.spec-tag { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; color: var(--gold); border: 1px solid var(--line); padding: 2px 6px; border-radius: 2px; vertical-align: middle; margin-left: 8px; white-space: nowrap; }
+.spec-text { margin: 0 0 14px; font-size: 14.5px; }
+.spec-list { margin: 0; padding: 0; list-style: none; }
+.spec-list li { position: relative; padding: 4px 0 4px 16px; font-size: 14px; }
+.spec-list li::before { content: ""; position: absolute; left: 0; top: 14px; width: 7px; height: 1px; background: var(--gold); }
+.spec-list.no li { color: var(--ivory-dim); }
+.spec-list.no li::before { background: var(--mute); }
+.diffs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+.diff { border: 1px solid var(--line); border-radius: 4px; padding: 16px; background: var(--gold-fill); }
+.diff-no { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--gold-hi); }
+.diff-title { margin: 6px 0 6px; font-size: 16.5px; font-weight: 400; line-height: 1.35; }
+.diff-text { margin: 0; font-size: 13.5px; color: var(--ivory-dim); }
+.spec-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+
+/* ---------- footer ---------- */
+.foot { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 18px 24px; flex-wrap: wrap; font-size: 12.5px; color: var(--mute); }
+.foot p { margin: 0; max-width: 60em; }
+.made { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.made span:first-child { color: var(--ivory-dim); }
+.made-sep { color: var(--line); }
+.made a { letter-spacing: 0.06em; margin-left: 4px; }
+html[lang="ko"] .made [data-s="motto"] { font-family: var(--sans); letter-spacing: 0.02em; font-size: 12px; }
+
+/* ---------- tablet ---------- */
+@media (max-width: 1120px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cell.wide-3, .cell.wide-2 { grid-column: span 2; }
+  .index { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .idx:nth-child(4) { border-left: 0; }
+  .idx:nth-child(n+4) { border-top: 1px solid var(--line-soft); }
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  .tally { margin-top: 26px; }
+
+  .spec { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- phone ---------- */
+@media (max-width: 720px) {
+  :root { --gutter: 16px; }
+  body { font-size: 15px; }
+  .top { padding: 16px 0 14px; }
+  .brand { font-size: 10px; letter-spacing: 0.16em; gap: 7px; }
+  .brand-sep, .brand-kit { display: none; }
+  .hero { padding: 26px 0 2px; }
+  .hero h1 { font-size: clamp(32px, 10vw, 46px); }
+  .meta { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .meta dd { margin-bottom: 8px; }
+  .tally-num b { font-size: 36px; }
+  .index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .idx { padding: 12px 12px 11px; }
+  .idx:nth-child(4) { border-left: 1px solid var(--line-soft); }
+  .idx:nth-child(odd) { border-left: 0; }
+  .idx:nth-child(n+3) { border-top: 1px solid var(--line-soft); }
+  .idx-title { font-size: 13.5px; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .cell, .cell.wide-2, .cell.wide-3 { grid-column: auto; padding: 18px 16px 20px; }
+  .split, .diffs, .spec-cols { grid-template-columns: minmax(0, 1fr); }
+  .tech-row { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+  .tech-layer { padding-top: 0; }
+  .ev-row { grid-template-columns: 30px minmax(0, 1fr); }
+  .ev-type { display: none; }
+  .foot { flex-direction: column; gap: 10px; }
+}
+
+/* ---------- 볼거리 공통 ---------- */
+.show { margin: 22px 0 0; padding: 26px 0 0; border-top: 1px solid var(--line); }
+.show-head { display: grid; grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr); column-gap: 16px; align-items: end; margin-bottom: 18px; }
+.show-no { font-family: var(--mono); font-weight: 300; font-size: 34px; line-height: 1; color: var(--gold); margin: 0; }
+.show-en { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.22em; color: var(--mute); margin: 0 0 3px; }
+.show-title { font-size: clamp(22px, 2.2vw, 30px); font-weight: 200; letter-spacing: -0.015em; line-height: 1.2; margin: 0; }
+.show-sub { margin: 0 0 3px; font-size: 13.5px; color: var(--ivory-dim); justify-self: end; text-align: right; max-width: 44em; }
+
+/* A. 해부 장면 */
+.stage-wrap { border: 1px solid var(--line); border-radius: 4px; background: #07080A; overflow: hidden; }
+.stage-canvas { display: block; width: 100%; aspect-ratio: 16 / 9; background: #07080A; }
+.stage-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border-top: 1px solid var(--line-soft); background: var(--panel); }
+.stage-bar .pick { padding: 8px 16px; }
+.stage-msg { font-size: 12.5px; color: var(--ivory-dim); min-width: 0; }
+.rec { padding: 0 14px 14px; background: var(--panel); }
+.rec-bar { height: 3px; background: var(--line-soft); }
+.rec-bar i { display: block; height: 100%; width: 0; background: var(--gold); }
+.rec-text { margin: 8px 0 0; font-size: 12.5px; color: var(--ivory-dim); }
+
+/* B. 돈이 흐르는 구조도 */
+.flow { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr) 44px minmax(0, 1fr) 44px minmax(0, 1fr) 44px minmax(0, 1fr); align-items: stretch; }
+.fnode { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; min-width: 0; padding: 16px 16px 14px; background: var(--panel); border: 1px solid var(--line-soft); border-top: 2px solid var(--ivory); border-radius: 4px; color: var(--ivory); }
+.fnode:hover, .fnode[aria-expanded="true"] { background: var(--panel-2); }
+.fnode.inferred { border-top-color: var(--gold); }
+.fnode.unknown { border: 1px dashed var(--mute); background: repeating-linear-gradient(135deg, rgba(138, 132, 120, 0.07) 0 6px, transparent 6px 12px); color: var(--ivory-dim); }
+.fnode-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+.fnode-no { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--gold); }
+.fnode-name { font-size: 22px; font-weight: 200; letter-spacing: -0.01em; line-height: 1.2; }
+.fnode-label { font-size: 12px; color: var(--gold-hi); }
+.fnode-text { font-size: 13px; line-height: 1.55; color: var(--ivory-dim); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.fnode-ev { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: 4px; }
+.flink { position: relative; align-self: center; height: 14px; }
+.flink::before { content: ""; position: absolute; left: 4px; right: 4px; top: 6px; height: 1px; background: var(--line); }
+.flink.unknown::before { background: none; border-top: 1px dashed var(--mute); }
+.flink i { position: absolute; left: 4px; right: 4px; top: 4px; height: 5px; background-image: radial-gradient(circle, var(--gold-hi) 0 2px, transparent 2.6px); background-size: 14px 5px; background-repeat: repeat-x; animation: flow-x 0.9s linear infinite; }
+.flink.unknown i { display: none; }
+@keyframes flow-x { from { background-position: 0 0; } to { background-position: 14px 0; } }
+@keyframes flow-y { from { background-position: 0 0; } to { background-position: 0 14px; } }
+.flow-detail { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); }
+.flow-detail-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
+.flow-detail-head b { font-weight: 400; font-size: 15px; }
+.flow-detail-text { margin: 0; font-size: 14.5px; line-height: 1.6; }
+
+/* C. 원본 뼈대와 내 버전 */
+.cmp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); gap: 22px; align-items: start; }
+.cmp-ctl { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.cmp-end { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.16em; color: var(--ivory-dim); white-space: nowrap; }
+.cmp-end.gold { color: var(--gold-hi); }
+.cmp-ctl input[type="range"] { flex: 1; min-width: 60px; accent-color: #D6892A; height: 22px; }
+.cmp-win { height: 680px; overflow-y: auto; overflow-x: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); overscroll-behavior: contain; }
+.cmp-page { position: relative; width: 100%; max-width: 640px; margin: 0 auto; overflow: hidden; }
+.cmp-mine { position: absolute; inset: 0; background: #fff; }
+.cmp-mine.is-empty { background: none; display: flex; align-items: flex-start; justify-content: center; z-index: 3; pointer-events: none; }
+.cmp-frame { display: block; border: 0; transform-origin: 0 0; background: #fff; pointer-events: none; }
+.cmp-empty { margin: 150px 8% 0; padding: 22px; border: 1px solid var(--line); border-radius: 4px; background: #0D0F12; text-align: center; position: relative; z-index: 2; }
+.cmp-empty-t { margin: 0 0 6px; font-size: 18px; font-weight: 300; }
+.cmp-empty-s { margin: 0 0 12px; font-size: 13.5px; color: var(--ivory-dim); }
+.cmp-empty-c { font-family: var(--mono); font-size: 12px; color: var(--gold-hi); word-break: break-all; }
+.cmp-skel { position: absolute; inset: 0; }
+.sk { position: absolute; left: 0; right: 0; box-sizing: border-box; border: 1px solid var(--ivory-dim); background: rgba(7, 8, 10, 0.9); overflow: hidden; }
+.sk + .sk { margin-top: -1px; }
+.sk svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sk svg path { fill: none; stroke: rgba(185, 177, 163, 0.5); stroke-width: 1; }
+.sk-no { position: absolute; left: 8px; top: 6px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; color: var(--ivory-dim); background: rgba(7, 8, 10, 0.8); padding: 1px 4px; }
+.sk.attract { border-color: var(--ivory); }
+.sk.pay { border-color: var(--gold); background: linear-gradient(rgba(214, 137, 42, 0.12), rgba(214, 137, 42, 0.12)), rgba(7, 8, 10, 0.9); z-index: 1; }
+.sk.pay svg path { stroke: rgba(242, 180, 90, 0.6); }
+.sk.pay .sk-no { color: var(--gold-hi); }
+.sk.return { border: 1px dashed var(--gold-hi); }
+.sk.other { border-color: rgba(138, 132, 120, 0.6); }
+.sk.untaken { border-style: dashed; }
+.sk.hot { outline: 1px solid var(--gold-hi); outline-offset: -3px; z-index: 2; }
+.cmp-list { list-style: none; margin: 0; padding: 0; }
+.cmp-item { display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 8px; padding: 8px 0 8px 10px; border-left: 2px solid var(--ivory-dim); margin-bottom: 6px; break-inside: avoid; cursor: default; }
+.cmp-item.attract { border-left-color: var(--ivory); }
+.cmp-item.pay { border-left-color: var(--gold); }
+.cmp-item.return { border-left: 2px dashed var(--gold-hi); }
+.cmp-item.other { border-left-color: rgba(138, 132, 120, 0.6); }
+.cmp-item.untaken { border-left-style: dashed; color: var(--mute); }
+.cmp-no { font-family: var(--mono); font-size: 11px; color: var(--gold); padding-top: 2px; }
+.cmp-name { font-size: 14px; line-height: 1.4; }
+.cmp-role { grid-column: 2; font-size: 12px; color: var(--ivory-dim); }
+.cmp-item.pay .cmp-role { color: var(--gold-hi); }
+.cmp-note { font-size: 12.5px; color: var(--mute); padding: 8px 0 0; }
+html[lang="ko"] .cmp-end { font-family: var(--sans); letter-spacing: 0.02em; font-size: 12.5px; }
+
+@media (max-width: 1120px) {
+  .cmp { grid-template-columns: minmax(0, 1fr); }
+  .cmp-list { columns: 2; column-gap: 24px; }
+  .show-head { grid-template-columns: auto minmax(0, 1fr); row-gap: 8px; }
+  .show-sub { grid-column: 1 / -1; justify-self: start; text-align: left; }
+}
+
+@media (max-width: 720px) {
+  .show { margin-top: 16px; padding-top: 20px; }
+  .show-head { grid-template-columns: auto minmax(0, 1fr); row-gap: 8px; }
+  .show-sub { grid-column: 1 / -1; justify-self: start; text-align: left; }
+  .show-no { font-size: 28px; }
+  .stage-canvas { aspect-ratio: 9 / 16; }
+  .stage-bar { padding: 10px; }
+  .flow { grid-template-columns: minmax(0, 1fr); }
+  .depth-row { grid-template-columns: minmax(0, 1fr); }
+  .flink { height: 30px; width: 14px; justify-self: start; margin-left: 22px; }
+  .flink::before { left: 6px; right: auto; top: 3px; bottom: 3px; width: 1px; height: auto; }
+  .flink.unknown::before { border-top: 0; border-left: 1px dashed var(--mute); }
+  .flink i { left: 4px; right: auto; top: 3px; bottom: 3px; width: 5px; height: auto; background-size: 5px 14px; background-repeat: repeat-y; animation-name: flow-y; }
+  .fnode-text { -webkit-line-clamp: 4; }
+  .cmp-win { height: 520px; }
+  .cmp-list { columns: 1; }
+  .cmp-ctl { flex-wrap: wrap; }
+  .cmp-ctl input[type="range"] { order: 3; flex-basis: 100%; }
+  .cmp-ctl .tool { margin-left: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flink i { animation: none; }
+  * { scroll-behavior: auto !important; }
+}
+
+@media print {
+  .top-tools { display: none; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">CONNECT AI LAB</span>
+      <span class="brand-sep">/</span>
+      <span class="brand-kit">reversebusiness</span>
+    </div>
+    <div class="top-tools">
+      <button type="button" class="tool" id="btn-open" data-t="open">다른 리포트 열기</button>
+      <button type="button" class="tool" id="btn-lang" aria-label="language">EN</button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <!-- 리포트가 아직 없을 때 -->
+  <section class="empty" id="empty" hidden>
+    <p class="eyebrow">REVERSE BUSINESS</p>
+    <h1 data-t="empty_title">report.json 을 여기에 놓으세요</h1>
+    <p class="empty-sub" data-t="empty_sub">파일은 이 브라우저 안에서만 읽습니다. 어디로도 보내지 않습니다.</p>
+    <button type="button" class="pick" id="btn-pick" data-t="pick">파일 고르기</button>
+    <p class="empty-err" id="empty-err" role="alert"></p>
+  </section>
+
+  <!-- 리포트 -->
+  <main id="report" hidden>
+    <section class="hero">
+      <p class="eyebrow" id="h-kind"></p>
+      <h1 id="h-name"></h1>
+      <p class="one-line" id="h-line"></p>
+      <p class="thin-note" id="h-thin" role="note" hidden></p>
+      <div class="depth" id="h-depth" hidden></div>
+    </section>
+
+    <!-- 볼거리 1: 해부 장면 -->
+    <section class="show" id="show-stage" aria-labelledby="stage-title">
+      <div class="show-head">
+        <p class="show-no">A</p>
+        <div>
+          <p class="show-en">DISSECTION</p>
+          <h2 class="show-title" id="stage-title" data-s="stage_title">해부 장면</h2>
+        </div>
+        <p class="show-sub" data-s="stage_sub">페이지의 구역을 뼈대로만 그려 층으로 벌립니다. 원본의 화면, 문구, 로고는 쓰지 않습니다.</p>
+      </div>
+      <div class="stage-wrap">
+        <canvas id="stage" class="stage-canvas" role="img" aria-label="해부 장면"></canvas>
+        <div class="stage-bar">
+          <button type="button" class="tool" id="stage-play" data-s="replay">다시 재생</button>
+          <button type="button" class="pick" id="stage-save" data-s="save_video">영상으로 저장 (9:16)</button>
+          <span class="stage-msg" id="stage-msg" role="status"></span>
+        </div>
+        <div class="rec" id="rec" hidden>
+          <div class="rec-bar"><i id="rec-fill"></i></div>
+          <p class="rec-text" id="rec-text"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 볼거리 2: 돈이 흐르는 구조도 -->
+    <section class="show" id="show-flow" aria-labelledby="flow-title">
+      <div class="show-head">
+        <p class="show-no">B</p>
+        <div>
+          <p class="show-en">MONEY FLOW</p>
+          <h2 class="show-title" id="flow-title" data-s="flow_title">돈이 흐르는 구조도</h2>
+        </div>
+        <p class="show-sub" id="flow-sub"></p>
+      </div>
+      <div class="flow" id="flow"></div>
+      <div class="flow-detail" id="flow-detail" hidden></div>
+    </section>
+
+    <!-- 볼거리 3: 원본 뼈대와 내 버전 -->
+    <section class="show" id="show-cmp" aria-labelledby="cmp-title">
+      <div class="show-head">
+        <p class="show-no">C</p>
+        <div>
+          <p class="show-en">SKELETON / MY VERSION</p>
+          <h2 class="show-title" id="cmp-title" data-s="cmp_title">원본 뼈대에서 내 버전으로</h2>
+        </div>
+        <p class="show-sub" data-s="cmp_sub">배우는 것은 구역의 순서와 짜임뿐입니다. 문구, 이름, 색, 그림은 새로 만듭니다.</p>
+      </div>
+      <div class="cmp" id="cmp">
+        <div class="cmp-main">
+          <div class="cmp-ctl">
+            <span class="cmp-end lab" data-s="cmp_a">원본 뼈대</span>
+            <input type="range" id="cmp-range" min="0" max="100" value="0" aria-label="원본 뼈대에서 내 버전으로">
+            <span class="cmp-end lab gold" data-s="cmp_b">내 버전</span>
+            <button type="button" class="tool" id="cmp-play" data-s="cmp_play">전환 보기</button>
+          </div>
+          <div class="cmp-win" id="cmp-win">
+            <div class="cmp-page" id="cmp-page">
+              <div class="cmp-mine" id="cmp-mine"></div>
+              <div class="cmp-skel" id="cmp-skel"></div>
+            </div>
+          </div>
+        </div>
+        <ol class="cmp-list" id="cmp-list"></ol>
+      </div>
+    </section>
+
+    <section class="facts">
+      <dl class="meta" id="h-meta"></dl>
+      <div class="tally" id="h-tally"></div>
+    </section>
+
+    <nav class="index" id="index" aria-label="six cells"></nav>
+
+    <section class="grid" id="grid"></section>
+
+    <footer class="foot">
+      <p data-t="foot_line">이 리포트는 공개적으로 관찰한 것만 담습니다. 추정은 추정으로, 모르는 것은 모름으로 적습니다. 공부와 기획을 위한 정리이며 법률 자문이 아닙니다.</p>
+      <p class="made">
+        <span>reversebusiness</span>
+        <span class="made-sep">·</span>
+        <span>CONNECT AI LAB</span>
+        <span class="made-sep">·</span>
+        <span data-s="motto">모두를 위한 AI 교육</span>
+        <a href="https://www.youtube.com/@CONNECT-AI-LAB" target="_blank" rel="noopener noreferrer">YouTube</a>
+        <a href="https://www.aicitybuilders.com" target="_blank" rel="noopener noreferrer">aicitybuilders.com</a>
+      </p>
+    </footer>
+  </main>
+
+</div>
+<script>window.__REBIZ__ = {"report":{"schema":"rebiz/report@1","meta":{"target":{"name":"플랜포지 · 사업계획서와 지원사업 매칭","kind":"web-service","url":"https://planforge-web-flame.vercel.app/","relation":"third-party"},"analyzed_at":"2026-12-02","analyst":"최부장 (reversebusiness 스킬)","depth":{"mode":"precise","reached":"flow","steps":[{"key":"surface","state":"done","note":"헤드리스 Chrome 임시 프로필로 그려진 첫 페이지 텍스트와 구조를 읽음 (4385자)"},{"key":"flow","state":"done","note":"펼치기 1번 (접힌 글 1), 바깥 호스트 1곳(jsDelivr) 확인"},{"key":"code","state":"skipped","note":"이용약관 링크를 찾지 못해 속 읽기(코드 분석)는 건너뜀"}]},"read":{"mode":"rendered","chars":4385,"html_chars":3723,"thin":false},"scope":"공개된 첫 페이지(/) 1장과 robots.txt를 2초 이상 간격으로 읽었다. 로그인, 가입, 결제, 폼 제출은 하지 않았고 약관이 확인되지 않아 코드 분석은 건너뛰었다.","method":["robots.txt 먼저 확인","공개 HTML GET 수신","헤드리스 Chrome 임시 프로필로 그려진 첫 화면 읽기","흐름 읽기: 펼치기 1회 및 바깥 요청 호스트 이름 기록","collect.mjs 초안 기반 6칸 사업 해부 및 클린룸 명세 작성"],"terms":{"status":"not-found","note":"robots.txt 응답은 404였고, 첫 화면에서 별도 이용약관 링크를 찾지 못해 코드 분석을 하지 않았다.","evidence":["E2","E1"]},"one_line":"초기 아이디어를 정부지원사업 평가 양식에 맞춘 사업계획서·발표자료(PPTX) 초안으로 바꾸고 공고 매칭을 안내하는 창업 지원 웹 서비스"},"evidence":[{"id":"E1","type":"url","ref":"https://planforge-web-flame.vercel.app/","note":"첫 페이지. 헤드리스 Chrome 임시 프로필로 열어 그려진 텍스트(4385자)와 구역 배치, 버튼·탭 구성을 확인함.","seen_at":"2026-12-02","seen":"page"},{"id":"E2","type":"url","ref":"https://planforge-web-flame.vercel.app/robots.txt","note":"robots.txt 없음(응답 404).","seen_at":"2026-12-02","seen":"page"},{"id":"E3","type":"doc","ref":"evidence/03_flow.json","note":"흐름 읽기 기록. 펼치기 1번, 외부 호스트 1곳(CDN jsDelivr) 요청 시도 확인.","seen_at":"2026-12-02","seen":"flow"}],"sections":{"money":{"customer":[{"text":"정부지원사업이나 R&D 공고 지원을 준비하며 사업계획서와 발표자료가 필요한 예비창업자 및 초기 창업가.","status":"observed","evidence":["E1"]},{"text":"전문위원·교수 약력을 내세운 상담신청 모달이 있어, 문서 작성 이후 멘토링·자문을 찾는 창업가도 핵심 고객일 것으로 추정된다.","status":"inferred","evidence":["E1"]}],"problem":[{"text":"창업 아이디어는 있으나 문제인식·실현가능성·성장전략·팀구성 등 지원사업 평가표 기준과 공식 통계 출처를 맞춰 문서를 쓰기 어렵다.","status":"observed","evidence":["E1"]},{"text":"사업계획서 본문을 발표 시간과 슬라이드 장 수에 맞춰 심사위원용 PPTX로 다시 정리하는 작업에 품이 많이 든다.","status":"observed","evidence":["E1"]}],"price":[{"text":"첫 화면에는 가격표나 결제 금액이 표시되지 않아 무료·유료 구간과 단가는 확인되지 않는다.","status":"unknown","evidence":[]},{"text":"AI 작성·AI 발표자료 재구성·새 아이디어 저장은 로그인 뒤 열리며, 별도의 상담신청 창구가 있어 유료 플랜 또는 오프라인 자문으로 이어질 가능성이 추정된다.","status":"inferred","evidence":["E1"]}],"revenue":[]},"flow":{"steps":[{"stage":"arrive","label":"유입","text":"첫 페이지(/)에서 '아이디어를 사업계획서로, 계획을 지원 기회로'라는 핵심 메시지와 전문가 약력, 상담신청 버튼을 본다. 외부 유입 채널은 밖에서 보이지 않는다.","status":"observed","evidence":["E1"]},{"stage":"first_value","label":"첫 가치","text":"로그인 전에도 9대 필수 작성사항, 4파트 20개 항목 구조, 공식 자료원(K-Startup·KOSIS·기업마당·국가법령정보센터) 안내, 프롬프트 복사, 기존 문서(HWP/PDF/DOCX 등) 본문 파싱을 바로 살펴볼 수 있다.","status":"observed","evidence":["E1"]},{"stage":"signup","label":"가입","text":"새 아이디어 등록·저장, AI 사업계획서 작성, AI 발표자료 재구성을 실행하려 하면 로그인·회원가입을 요구한다.","status":"observed","evidence":["E1"]},{"stage":"payment","label":"결제","text":"첫 화면에서 직접적인 결제 버튼이나 요금제는 보이지 않아 과금 시점과 결제 수단은 알 수 없다.","status":"unknown","evidence":[]},{"stage":"return","label":"다시 오기","text":"상단에 '내 프로젝트' 탭이 있고 내려받은 PPTX 파일을 이어서 편집할 수 있게 안내하나, 로그인 뒤 알림이나 재방문 유인 장치는 확인되지 않는다.","status":"inferred","evidence":["E1"]}]},"map":{"screens":[{"name":"단일 웹 앱 첫 화면 (/)","purpose":"상단 탭 전환으로 작성 매뉴얼 학습부터 초안 입력, 발표자료 구성, 공고·지원사업 탐색 안내까지 한 화면에서 흐름을 연결한다.","features":["상단 메뉴 탭: 작성방식, 사업계획서 작성, PPT작성, 공고 검색, 공식 양식, 지원사업 매칭, R&D 매칭, 내 프로젝트","작성방식 매뉴얼: 9대 필수 작성사항, 4개 파트 20개 항목, 검증 원칙, 공식 자료원 4종 링크 안내, 제출 전 체크리스트","사업계획서 작성: 프롬프트 생성/복사, 기존 초안 파일(HWP/HWPX/PDF/DOCX/MD/TXT) 첨부 파싱, 아이디어 등록(로그인 필요)","PPT작성: 발표 대상·시간·슬라이드 수 설정 후 AI 재구성 및 PPTX 다운로드(로그인 필요)","상담신청 모달 및 로그인·회원가입 진입"],"status":"observed","evidence":["E1"]}]},"tech":{"items":[{"layer":"호스팅 및 렌더링","text":"Vercel(server: Vercel) 위에서 동작하며, 초기 HTML(3723자) 이후 브라우저 스크립트(22개)로 화면을 그리는(4385자) SPA 구조다.","status":"observed","evidence":["E1"]},{"layer":"외부 자원","text":"jsDelivr CDN에 요청을 보낸다. 화면 문구상 PPT 재구성 시 OpenAI API로 텍스트를 보낸다고 안내한다.","status":"observed","evidence":["E1","E3"]},{"layer":"문서 파싱·생성","text":"HWP/HWPX/PDF/DOCX 파일 읽기 및 PPTX 내려받기 기능을 제공한다.","status":"observed","evidence":["E1"]},{"layer":"백엔드 및 DB","text":"회원 인증, 프로젝트 저장, 공고 검색 데이터 수집 방식은 밖에서 보이지 않는다.","status":"unknown","evidence":[]}]},"unknowns":[{"question":"수익 모델과 요금제 (무료 한도, 유료 구독 또는 건당 결제 여부)","why":"첫 화면에 가격표나 결제 버튼이 없고 로그인 뒤 화면은 열지 않았다.","next":"이용약관·요금 안내 페이지가 추가되거나 서비스 측 공개 안내가 있을 때 확인한다."},{"question":"실제 사용자 수, 매출, 지원사업 선정률 등 성과 지표","why":"공개된 수치 출처가 없다.","next":"공식 보도자료나 공개 사례가 확인될 때만 출처 주소와 함께 적는다."},{"question":"로그인 뒤 '공고 검색', '지원사업 매칭', 'R&D 매칭', '내 프로젝트'의 실제 동작","why":"로그인·가입 장벽 뒤의 화면은 수집 규칙상 열지 않았다.","next":"서비스 측이 공개한 데모 영상이나 도움말 문서가 있는지 확인한다."},{"question":"이용약관 및 개인정보처리방침 내용","why":"첫 화면과 robots.txt에서 약관 경로를 찾지 못했다.","next":"사용자가 직접 서비스 하단이나 가입 화면에서 약관 주소를 확인한다."}],"my_version":{"working_name":"런치패스 (LaunchPath)","same_problem":"한국의 예비·초기 창업가가 막연한 아이디어를 검증된 고객 문제, 현실적인 수익 산식, 실행 가능한 사업계획으로 구체화하고 적합한 자금 조달 경로를 찾는 데 겪는 막막함을 해결한다.","who":"IT SaaS, 이커머스, 로컬·1인 창업을 준비하거나 초기 매출·정부지원사업(예창패·초창패·정책자금)을 동시에 노리는 한국 초기 창업가","mvp":["한국 창업 트랙 선택기 (IT·SaaS / 커머스 / 로컬·소상공인 / R&D 기술창업별 맞춤 설계)","글쓰기 전 한국형 단위경제(Unit Economics) & 손익분기점 시뮬레이터 (4대보험·임차료·수수료·부가세 반영)","문제-고객-해결책-수익 산식을 단계별로 채우는 모듈형 사업 설계 캔버스 (실시간 JSON/마크다운 내보내기)","한국 공식 데이터·공고 연결 허브 및 D-Day 지원사업 마감 캘린더 (예창패·초창패·신보·기보·소진공)","제출·런칭 전 주간 실행 마일스톤 & 고객 인터뷰 10건 검증 트래커"],"differences":[{"title":"서류 문장보다 '숫자와 단위경제'를 먼저 검증","text":"빈 문서에 미사여구를 채우기 전에 객단가, 변동비, 4대보험·고정비, 고객획득비용을 먼저 계산해 손익분기점이 나오는 사업 구조만 계획서로 넘긴다."},{"title":"정부지원사업 외 로컬·1인·커머스 트랙 분리","text":"R&D·지원사업 합격용 단일 포맷이 아니라, 한국 창업가의 업종(SaaS·커머스·로컬)과 자금 경로(지원사업·정책자금·부트스트래핑)에 맞춘 체크리스트를 제공한다."},{"title":"단발성 작성이 아닌 주간 실행·인터뷰 트래커","text":"계획서 초안을 만든 뒤 고객 인터뷰 10건, 랜딩페이지 수요 테스트, 공고 마감 D-Day까지 주간 실행 마일스톤으로 이어지게 설계한다."}],"not_taken":["대상 서비스의 이름, 도메인, 제작자 약력·연락처, 이미지 에셋","HWP/HWPX 바이너리 파서 및 서버 측 OpenAI 유료 결제/인증 벽","문구·배치·색상 및 샘플 텍스트 일체"]}},"skeleton":{"note":"첫 화면의 구역 순서와 세로 비중을 내 말로 정리한 뼈대. 원본의 문구나 이미지는 넣지 않았다.","evidence":["E1"],"blocks":[{"name":"핵심 가치와 행동 유도 상단","role":"attract","weight":265,"kind":"headline","status":"inferred","mine":"#sec-hero"},{"name":"기능 영역 전환 탭 메뉴","role":"other","weight":51,"kind":"nav","status":"inferred","mine":"#sec-nav"},{"name":"3단계 시작 가이드 요약","role":"value","weight":295,"kind":"list","status":"inferred","mine":"#sec-guide"},{"name":"사업 설계 필수 점검 9항목","role":"value","weight":704,"kind":"text","status":"inferred","mine":"#sec-essentials"},{"name":"4단계 전체 구조 목차","role":"value","weight":719,"kind":"list","status":"inferred","mine":"#sec-structure"},{"name":"근거·수치 검증 원칙 안내","role":"value","weight":245,"kind":"text","status":"inferred","mine":"#sec-principles"},{"name":"단계별 산출물 및 계산 시뮬레이터","role":"value","weight":334,"kind":"list","status":"inferred","mine":"#sec-simulator"},{"name":"핵심 평가·검증 포인트 요약","role":"value","weight":334,"kind":"text","status":"inferred","mine":"#sec-checkpoints"},{"name":"공식 통계·공고 자료원 연결","role":"value","weight":411,"kind":"text","status":"inferred","mine":"#sec-sources"},{"name":"실행 전 최종 체크리스트","role":"value","weight":472,"kind":"list","status":"inferred","mine":"#sec-checklist"},{"name":"자주 묻는 질문 및 상담·전환","role":"pay","weight":120,"kind":"faq","status":"inferred","mine":"#sec-faq"}]}},"mine":{"html":"\u003c!DOCTYPE html>\n\u003chtml lang=\"ko\">\n\u003chead>\n\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; form-action 'none'; base-uri 'none'\">\n  \u003cmeta charset=\"UTF-8\" />\n  \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  \u003ctitle>런치패스 (LaunchPath) · 한국 창업가 실행형 사업 설계 코파일럿\u003c/title>\n  \u003cstyle>\n:root {\n  --bg: #f6f8f7;\n  --surface: #ffffff;\n  --surface-alt: #edf2ef;\n  --ink: #13201b;\n  --muted: #4b5d55;\n  --line: #d4dfd9;\n  --accent: #0f766e;\n  --accent-dark: #0b5a54;\n  --accent-soft: #e0f2ef;\n  --warn: #b45309;\n  --radius: 14px;\n  --shadow: 0 8px 24px rgba(19, 32, 27, 0.06);\n}\n\n* {\n  box-sizing: border-box;\n}\n\nhtml {\n  scroll-behavior: smooth;\n}\n\nbody {\n  margin: 0;\n  font-family: \"Pretendard Variable\", \"Pretendard\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif;\n  background: var(--bg);\n  color: var(--ink);\n  line-height: 1.6;\n}\n\n.container {\n  width: min(1120px, calc(100% - 32px));\n  margin: 0 auto;\n}\n\n/* Topbar */\n.topbar {\n  position: sticky;\n  top: 0;\n  z-index: 30;\n  background: rgba(246, 248, 247, 0.92);\n  backdrop-filter: blur(10px);\n  border-bottom: 1px solid var(--line);\n}\n\n.topbar-inner {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  min-height: 64px;\n}\n\n.brand {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  text-decoration: none;\n  color: var(--ink);\n  font-weight: 700;\n}\n\n.brand-mark {\n  display: grid;\n  place-items: center;\n  width: 32px;\n  height: 32px;\n  border-radius: 9px;\n  background: var(--accent);\n  color: #fff;\n  font-size: 0.85rem;\n  letter-spacing: 0.04em;\n}\n\n.brand-tag {\n  font-size: 0.75rem;\n  font-weight: 600;\n  color: var(--accent-dark);\n  background: var(--accent-soft);\n  padding: 2px 8px;\n  border-radius: 999px;\n}\n\n.top-nav {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n}\n\n.nav-link {\n  text-decoration: none;\n  color: var(--muted);\n  font-size: 0.9rem;\n  font-weight: 500;\n  padding: 6px 10px;\n  border-radius: 8px;\n}\n\n.nav-link:hover,\n.nav-link.active {\n  color: var(--accent-dark);\n  background: var(--accent-soft);\n}\n\n/* Buttons */\n.btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  padding: 10px 16px;\n  border-radius: 10px;\n  font-size: 0.92rem;\n  font-weight: 600;\n  border: 1px solid transparent;\n  cursor: pointer;\n  text-decoration: none;\n  transition: background 0.15s ease, transform 0.1s ease;\n}\n\n.btn:active {\n  transform: translateY(1px);\n}\n\n.btn-primary {\n  background: var(--accent);\n  color: #fff;\n}\n\n.btn-primary:hover {\n  background: var(--accent-dark);\n}\n\n.btn-outline {\n  background: var(--surface);\n  color: var(--ink);\n  border-color: var(--line);\n}\n\n.btn-outline:hover {\n  border-color: var(--accent);\n  color: var(--accent-dark);\n}\n\n.btn-ghost {\n  background: transparent;\n  color: var(--accent-dark);\n  border-color: var(--line);\n}\n\n/* Hero */\n.hero {\n  padding: 56px 0 44px;\n}\n\n.hero-grid {\n  display: grid;\n  grid-template-columns: 1.35fr 0.9fr;\n  gap: 28px;\n  align-items: center;\n}\n\n.eyebrow {\n  margin: 0 0 10px;\n  font-size: 0.85rem;\n  font-weight: 700;\n  color: var(--accent-dark);\n  letter-spacing: 0.02em;\n}\n\n.hero h1 {\n  margin: 0 0 16px;\n  font-size: clamp(1.8rem, 3.2vw, 2.55rem);\n  line-height: 1.25;\n  letter-spacing: -0.02em;\n}\n\n.hero-desc {\n  margin: 0 0 22px;\n  color: var(--muted);\n  font-size: 1.02rem;\n}\n\n.hero-cta {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  margin-bottom: 12px;\n}\n\n.hero-note {\n  margin: 0;\n  font-size: 0.84rem;\n  color: var(--muted);\n}\n\n.hero-summary-card {\n  background: var(--surface);\n  border: 1px solid var(--line);\n  border-radius: var(--radius);\n  padding: 22px;\n  box-shadow: var(--shadow);\n}\n\n.summary-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  margin-bottom: 16px;\n  font-weight: 700;\n}\n\n.pill {\n  font-size: 0.78rem;\n  padding: 4px 10px;\n  border-radius: 999px;\n  background: var(--accent-soft);\n  color: var(--accent-dark);\n}\n\n.summary-metrics {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n  display: grid;\n  gap: 12px;\n}\n\n.summary-metrics li {\n  display: flex;\n  justify-content: space-between;\n  align-items: baseline;\n  padding-bottom: 10px;\n  border-bottom: 1px dashed var(--line);\n}\n\n.metric-label {\n  color: var(--muted);\n  font-size: 0.9rem;\n}\n\n.summary-foot {\n  margin: 14px 0 0;\n  font-size: 0.8rem;\n  color: var(--muted);\n}\n\n/* Sections */\n.section {\n  padding: 52px 0;\n}\n\n.section-alt {\n  background: var(--surface-alt);\n  border-top: 1px solid var(--line);\n  border-bottom: 1px solid var(--line);\n}\n\n.section-head {\n  margin-bottom: 24px;\n}\n\n.section-head h2 {\n  margin: 0 0 6px;\n  font-size: 1.45rem;\n}\n\n.section-head p {\n  margin: 0;\n  color: var(--muted);\n}\n\n.card {\n  background: var(--surface);\n  border: 1px solid var(--line);\n  border-radius: var(--radius);\n  padding: 20px;\n  box-shadow: var(--shadow);\n}\n\n/* Track selector */\n.track-selector {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px;\n  margin-bottom: 18px;\n}\n\n.track-btn {\n  padding: 9px 15px;\n  border-radius: 999px;\n  border: 1px solid var(--line);\n  background: var(--surface);\n  color: var(--ink);\n  font-weight: 600;\n  cursor: pointer;\n}\n\n.track-btn.active {\n  background: var(--accent);\n  color: #fff;\n  border-color: var(--accent);\n}\n\n.guide-cards {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 16px;\n}\n\n.step-num {\n  display: inline-block;\n  font-size: 0.8rem;\n  font-weight: 700;\n  color: var(--accent-dark);\n  background: var(--accent-soft);\n  padding: 2px 8px;\n  border-radius: 6px;\n  margin-bottom: 8px;\n}\n\n.guide-cards h3 {\n  margin: 0 0 8px;\n  font-size: 1.08rem;\n}\n\n.guide-cards p {\n  margin: 0;\n  color: var(--muted);\n  font-size: 0.94rem;\n}\n\n/* Grids */\n.grid-3 {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 14px;\n}\n\n.grid-4 {\n  display: grid;\n  grid-template-columns: repeat(4, 1fr);\n  gap: 14px;\n}\n\n.mini-card {\n  background: var(--surface);\n  border: 1px solid var(--line);\n  border-radius: 12px;\n  padding: 16px;\n}\n\n.mini-card h4 {\n  margin: 0 0 6px;\n  font-size: 0.98rem;\n}\n\n.mini-card p {\n  margin: 0;\n  font-size: 0.88rem;\n  color: var(--muted);\n}\n\n/* Simulator */\n.sim-layout {\n  display: grid;\n  grid-template-columns: 1fr 1.1fr;\n  gap: 18px;\n  align-items: start;\n}\n\n.sim-inputs {\n  display: grid;\n  gap: 12px;\n}\n\n.field {\n  display: grid;\n  gap: 5px;\n}\n\n.field label,\n.canvas-grid label {\n  font-size: 0.88rem;\n  font-weight: 600;\n}\n\ninput[type=\"number\"],\ninput[type=\"text\"],\ntextarea {\n  width: 100%;\n  padding: 10px 12px;\n  border-radius: 9px;\n  border: 1px solid var(--line);\n  font-family: inherit;\n  font-size: 0.95rem;\n  background: #fff;\n  color: var(--ink);\n}\n\ninput:focus,\ntextarea:focus {\n  outline: 2px solid var(--accent-soft);\n  border-color: var(--accent);\n}\n\n.sim-results h3 {\n  margin: 0 0 14px;\n}\n\n.result-grid {\n  display: grid;\n  grid-template-columns: repeat(2, 1fr);\n  gap: 12px;\n}\n\n.result-box {\n  padding: 12px;\n  border-radius: 10px;\n  background: var(--bg);\n  border: 1px solid var(--line);\n  display: grid;\n  gap: 4px;\n}\n\n.result-box.highlight {\n  background: var(--accent-soft);\n  border-color: #99d5cd;\n}\n\n.result-box span {\n  font-size: 0.82rem;\n  color: var(--muted);\n}\n\n.result-box strong {\n  font-size: 1.15rem;\n}\n\n.advice-banner {\n  margin: 14px 0 0;\n  padding: 12px 14px;\n  border-radius: 10px;\n  background: #fef3c7;\n  color: #78350f;\n  font-size: 0.9rem;\n}\n\n.advice-banner.good {\n  background: var(--accent-soft);\n  color: var(--accent-dark);\n}\n\n/* Canvas */\n.canvas-grid {\n  display: grid;\n  grid-template-columns: repeat(2, 1fr);\n  gap: 14px;\n}\n\n.canvas-grid .card {\n  display: grid;\n  gap: 8px;\n}\n\n.canvas-actions {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 10px;\n  margin-top: 16px;\n}\n\n.status-msg {\n  font-size: 0.88rem;\n  color: var(--accent-dark);\n  font-weight: 600;\n}\n\n/* Table */\n.table-wrap {\n  overflow-x: auto;\n  padding: 0;\n}\n\ntable {\n  width: 100%;\n  border-collapse: collapse;\n  text-align: left;\n  font-size: 0.92rem;\n}\n\nth,\ntd {\n  padding: 14px 16px;\n  border-bottom: 1px solid var(--line);\n}\n\nth {\n  background: var(--bg);\n  font-weight: 700;\n}\n\n/* Sources */\n.source-card {\n  display: grid;\n  gap: 6px;\n  padding: 16px;\n  border-radius: 12px;\n  background: var(--surface);\n  border: 1px solid var(--line);\n  text-decoration: none;\n  color: var(--ink);\n  transition: border-color 0.15s ease;\n}\n\n.source-card:hover {\n  border-color: var(--accent);\n}\n\n.source-card span {\n  font-size: 0.86rem;\n  color: var(--muted);\n}\n\n/* Checklist */\n.progress-row {\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  margin-bottom: 14px;\n  font-weight: 700;\n}\n\n.progress-bar {\n  flex: 1;\n  height: 10px;\n  background: var(--bg);\n  border-radius: 999px;\n  overflow: hidden;\n  border: 1px solid var(--line);\n}\n\n.progress-fill {\n  height: 100%;\n  width: 0%;\n  background: var(--accent);\n  transition: width 0.2s ease;\n}\n\n.checklist {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n  display: grid;\n  gap: 10px;\n}\n\n.checklist label {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  cursor: pointer;\n  font-size: 0.95rem;\n}\n\n/* FAQ */\n.faq-list {\n  display: grid;\n  gap: 10px;\n}\n\n.faq-list summary {\n  cursor: pointer;\n  font-weight: 700;\n}\n\n.faq-list p {\n  margin: 10px 0 0;\n  color: var(--muted);\n  font-size: 0.93rem;\n}\n\n/* Footer */\n.footer {\n  border-top: 1px solid var(--line);\n  padding: 24px 0;\n  font-size: 0.86rem;\n  color: var(--muted);\n}\n\n.footer-inner {\n  display: flex;\n  flex-wrap: wrap;\n  justify-content: space-between;\n  gap: 10px;\n}\n\n@media (max-width: 900px) {\n  .hero-grid,\n  .guide-cards,\n  .grid-3,\n  .grid-4,\n  .sim-layout,\n  .canvas-grid {\n    grid-template-columns: 1fr;\n  }\n\n  .top-nav {\n    display: none;\n  }\n}\n\n\u003c/style>\n\u003c/head>\n\u003cbody>\n  \u003cheader class=\"topbar\">\n    \u003cdiv class=\"container topbar-inner\">\n      \u003ca href=\"#sec-hero\" class=\"brand\">\n        \u003cspan class=\"brand-mark\">LP\u003c/span>\n        \u003cspan class=\"brand-name\">런치패스\u003c/span>\n        \u003cspan class=\"brand-tag\">한국 창업가용\u003c/span>\n      \u003c/a>\n      \u003cnav id=\"sec-nav\" class=\"top-nav\" aria-label=\"주요 구역\">\n        \u003ca href=\"#sec-guide\" class=\"nav-link active\">트랙 선택\u003c/a>\n        \u003ca href=\"#sec-simulator\" class=\"nav-link\">수익·BEP 계산\u003c/a>\n        \u003ca href=\"#sec-structure\" class=\"nav-link\">사업 설계 캔버스\u003c/a>\n        \u003ca href=\"#sec-sources\" class=\"nav-link\">공식 자료원\u003c/a>\n        \u003ca href=\"#sec-checklist\" class=\"nav-link\">실행 체크리스트\u003c/a>\n        \u003ca href=\"#sec-faq\" class=\"nav-link\">자주 묻는 질문\u003c/a>\n      \u003c/nav>\n      \u003cdiv class=\"topbar-actions\">\n        \u003cbutton type=\"button\" id=\"btn-export-md\" class=\"btn btn-outline\">설계서(.md) 저장\u003c/button>\n      \u003c/div>\n    \u003c/div>\n  \u003c/header>\n\n  \u003cmain>\n    \u003c!-- 1. Hero -->\n    \u003csection id=\"sec-hero\" class=\"hero\">\n      \u003cdiv class=\"container hero-grid\">\n        \u003cdiv class=\"hero-copy\">\n          \u003cp class=\"eyebrow\">예비 · 1인 · 초기 창업가를 위한 실행 중심 코파일럿\u003c/p>\n          \u003ch1>문장보다 숫자와 고객 검증부터,\u003cbr />한국 창업 현장에 맞춘 사업 설계\u003c/h1>\n          \u003cp class=\"hero-desc\">\n            지원사업 양식에 맞춘 미사여구 대신, 4대보험·임차료·수수료를 반영한 손익분기점(BEP)과\n            고객 인터뷰 10건 검증을 먼저 통과시켜 실제 자금 조달과 런칭으로 연결합니다.\n          \u003c/p>\n          \u003cdiv class=\"hero-cta\">\n            \u003ca href=\"#sec-simulator\" class=\"btn btn-primary\">단위경제 시뮬레이터 시작\u003c/a>\n            \u003ca href=\"#sec-structure\" class=\"btn btn-ghost\">사업 설계 캔버스 열기\u003c/a>\n          \u003c/div>\n          \u003cp class=\"hero-note\">로그인 없이 브라우저에 자동 저장되며, 작성한 설계서는 마크다운으로 바로 내보낼 수 있습니다.\u003c/p>\n        \u003c/div>\n        \u003caside class=\"hero-summary-card\" aria-label=\"현재 작업 요약\">\n          \u003cdiv class=\"summary-header\">\n            \u003cspan>내 창업 설계 현황\u003c/span>\n            \u003cspan id=\"badge-track\" class=\"pill\">IT · SaaS 트랙\u003c/span>\n          \u003c/div>\n          \u003cul class=\"summary-metrics\">\n            \u003cli>\n              \u003cspan class=\"metric-label\">예상 월 손익분기점\u003c/span>\n              \u003cstrong id=\"hero-bep-units\">- 건\u003c/strong>\n            \u003c/li>\n            \u003cli>\n              \u003cspan class=\"metric-label\">월 BEP 매출액\u003c/span>\n              \u003cstrong id=\"hero-bep-sales\">- 원\u003c/strong>\n            \u003c/li>\n            \u003cli>\n              \u003cspan class=\"metric-label\">실행 체크리스트\u003c/span>\n              \u003cstrong id=\"hero-check-progress\">0 / 8 완료\u003c/strong>\n            \u003c/li>\n          \u003c/ul>\n          \u003cp class=\"summary-foot\">※ 입력한 수치는 로컬 브라우저에만 보관됩니다.\u003c/p>\n        \u003c/aside>\n      \u003c/div>\n    \u003c/section>\n\n    \u003c!-- 2. Track & 3-Step Guide -->\n    \u003csection id=\"sec-guide\" class=\"section\">\n      \u003cdiv class=\"container\">\n        \u003cdiv class=\"section-head\">\n          \u003ch2>1단계 · 내 창업 트랙과 3단계 실행 흐름\u003c/h2>\n          \u003cp>업종과 자금 성격에 따라 필요한 검증 기준과 자금 경로가 다릅니다. 트랙을 고르면 아래 가이드가 맞춰집니다.\u003c/p>\n        \u003c/div>\n\n        \u003cdiv class=\"track-selector\" role=\"tablist\" aria-label=\"창업 트랙\">\n          \u003cbutton type=\"button\" class=\"track-btn active\" data-track=\"saas\">IT · SaaS · 앱\u003c/button>\n          \u003cbutton type=\"button\" class=\"track-btn\" data-track=\"commerce\">이커머스 · 브랜드\u003c/button>\n          \u003cbutton type=\"button\" class=\"track-btn\" data-track=\"local\">로컬 · 소상공인\u003c/button>\n          \u003cbutton type=\"button\" class=\"track-btn\" data-track=\"rnd\">R&amp;D · 딥테크\u003c/button>\n        \u003c/div>\n\n        \u003cdiv class=\"guide-cards\">\n          \u003carticle class=\"card\">\n            \u003cspan class=\"step-num\">01\u003c/span>\n            \u003ch3>숫자·단위경제 먼저 검증\u003c/h3>\n            \u003cp id=\"track-step1\">구독 단가(ARPU), PG 수수료, 서버비, 고객획득비용(CAC)을 먼저 계산해 공헌이익이 남는지 확인합니다.\u003c/p>\n          \u003c/article>\n          \u003carticle class=\"card\">\n            \u003cspan class=\"step-num\">02\u003c/span>\n            \u003ch3>문제-고객-해결책 캔버스 작성\u003c/h3>\n            \u003cp id=\"track-step2\">실제 겪는 불편 빈도와 기존 대안의 한계를 1문장씩 구조화하고, 초기 MVP 범위를 2주 단위로 좁힙니다.\u003c/p>\n          \u003c/article>\n          \u003carticle class=\"card\">\n            \u003cspan class=\"step-num\">03\u003c/span>\n            \u003ch3>자금 경로·주간 실행 연결\u003c/h3>\n            \u003cp id=\"track-step3\">예비창업패키지·초기창업패키지·기보/신보 보증 중 내 트랙에 맞는 자금과 고객 인터뷰 10건을 연동합니다.\u003c/p>\n          \u003c/article>\n        \u003c/div>\n      \u003c/div>\n    \u003c/section>\n\n    \u003c!-- 3. 9 Essentials -->\n    \u003csection id=\"sec-essentials\" class=\"section section-alt\">\n      \u003cdiv class=\"container\">\n        \u003cdiv class=\"section-head\">\n          \u003ch2>2단계 · 한국 창업가가 놓치기 쉬운 9가지 핵심 점검\u003c/h2>\n          \u003cp>심사위원이나 투자자, 은행이 공통으로 묻는 9개 질문을 미리 구조화했습니다.\u003c/p>\n        \u003c/div>\n        \u003cdiv class=\"grid-3\">\n          \u003carticle class=\"mini-card\">\n            \u003ch4>01. 사용자와 지불자 분리\u003c/h4>\n            \u003cp>실제 쓰는 사람과 돈을 내는 결정자가 다른 경우(B2B·부모/자녀) 지불 동기를 따로 적습니다.\u003c/p>\n          \u003c/article>\n          \u003carticle class=\"mini-card\">\n            \u003ch4>02. 현재 대안의 비용·시간 손실\u003c/h4>\n            \u003cp>고객이 지금 엑셀·수기·외주로 치르고 있는 시간과 비용을 구체적 단위로 적습니다.\u003c/p>\n          \u003c/article>\n          \u003carticle class=\"mini-card\">\n            \u003ch4>03. 2주 내 검증 가능한 MVP\u003c/h4>\n            \u003cp>완벽한 개발 전, 랜딩페이지나 노코드 프로토타입으로 지불 의사를 먼저 테스트할 범위를 정합니다.\u003c/p>\n          \u003c/article>\n          \u003carticle class=\"mini-card\">\n            \u003ch4>04. 구두 칭찬 vs 실제 결제\u003c/h4>\n            \u003cp>“좋네요”라는 응답과 실제 사전예약·계약금·파일럿 유료 결제를 명확히 구분해 기록합니다.\u003c/p>\n          \u003c/article>\n          \u003carticle class=\"mini-card\">\n            \u003ch4>05. 한국 시장 산식(TAM·SAM·SOM)\u003c/h4>\n            \u003cp>거대 글로벌 숫자 대신, 국내 타겟 사업체·인구 수 × 객단가 산식으로 현실적인 진입 시장을 씁니다.\u003c/p>\n          \u003c/article>\n          \u003carticle class=\"mini-card\">\n            \u003ch4>06. 인허가·법규·개인정보\u003c/h4>\n            \u003cp>통신판매업, 전자금융, 의료·식품·위치정보 등 국내 업종 규제 해당 여부를 사전 확인합니다.\u003c/p>\n          \u003c/article>\n          \u003carticle class=\"mini-card\">\n            \u003ch4>07. 4대보험·세금 포함 고정비\u003c/h4>\n            \u003cp>인건비 외 4대보험 사업주 부담분, 부가세, 결제·플랫폼 수수료까지 포함한 순수익 구조를 맞춥니다.\u003c/p>\n          \u003c/article>\n          \u003carticle class=\"mini-card\">\n            \u003ch4>08. 초기 10명 확보 채널\u003c/h4>\n            \u003cp>광고 집행 전, 커뮤니티·콜드메일·오프라인 방문 등 돈 안 드는 초기 고객 10명 확보 경로를 정합니다.\u003c/p>\n          \u003c/article>\n          \u003carticle class=\"mini-card\">\n            \u003ch4>09. 자금 성격과 상환·정산 조건\u003c/h4>\n            \u003cp>정부출연금(자부담 비율·정산), 정책융자(이자·거치), 투자(지분 희석) 중 우선순위를 정합니다.\u003c/p>\n          \u003c/article>\n        \u003c/div>\n      \u003c/div>\n    \u003c/section>\n\n    \u003c!-- 4. Simulator -->\n    \u003csection id=\"sec-simulator\" class=\"section\">\n      \u003cdiv class=\"container\">\n        \u003cdiv class=\"section-head\">\n          \u003ch2>3단계 · 한국형 단위경제 &amp; 손익분기점(BEP) 시뮬레이터\u003c/h2>\n          \u003cp>문서를 쓰기 전에 먼저 숫자를 맞춰 보세요. 입력값에 따라 공헌이익, BEP, 런웨이가 즉시 계산됩니다.\u003c/p>\n        \u003c/div>\n\n        \u003cdiv class=\"sim-layout\">\n          \u003cform id=\"sim-form\" class=\"sim-inputs card\">\n            \u003cdiv class=\"field\">\n              \u003clabel for=\"sim-price\">평균 객단가 / 월 구독료 (원)\u003c/label>\n              \u003cinput type=\"number\" id=\"sim-price\" min=\"0\" step=\"1000\" value=\"49000\" />\n            \u003c/div>\n            \u003cdiv class=\"field\">\n              \u003clabel for=\"sim-var-rate\">변동비율 (원가·PG/마켓 수수료·배송 등, %)\u003c/label>\n              \u003cinput type=\"number\" id=\"sim-var-rate\" min=\"0\" max=\"99\" step=\"1\" value=\"18\" />\n            \u003c/div>\n            \u003cdiv class=\"field\">\n              \u003clabel for=\"sim-cac\">고객 1명당 마케팅 획득비용 CAC (원)\u003c/label>\n              \u003cinput type=\"number\" id=\"sim-cac\" min=\"0\" step=\"1000\" value=\"12000\" />\n            \u003c/div>\n            \u003cdiv class=\"field\">\n              \u003clabel for=\"sim-fixed\">월 고정비 (임차료·인건비·4대보험·툴 비용, 원)\u003c/label>\n              \u003cinput type=\"number\" id=\"sim-fixed\" min=\"0\" step=\"100000\" value=\"3500000\" />\n            \u003c/div>\n            \u003cdiv class=\"field\">\n              \u003clabel for=\"sim-volume\">목표 월 판매·구독 건수 (건)\u003c/label>\n              \u003cinput type=\"number\" id=\"sim-volume\" min=\"0\" step=\"10\" value=\"150\" />\n            \u003c/div>\n            \u003cdiv class=\"field\">\n              \u003clabel for=\"sim-cash\">현재 가용 초기 자금 (원)\u003c/label>\n              \u003cinput type=\"number\" id=\"sim-cash\" min=\"0\" step=\"1000000\" value=\"30000000\" />\n            \u003c/div>\n          \u003c/form>\n\n          \u003cdiv class=\"sim-results card\">\n            \u003ch3>계산 결과\u003c/h3>\n            \u003cdiv class=\"result-grid\">\n              \u003cdiv class=\"result-box\">\n                \u003cspan>건당 공헌이익 (CAC 차감 전)\u003c/span>\n                \u003cstrong id=\"res-cm\">- 원\u003c/strong>\n              \u003c/div>\n              \u003cdiv class=\"result-box\">\n                \u003cspan>건당 순기여이익 (CAC 반영)\u003c/span>\n                \u003cstrong id=\"res-net-cm\">- 원\u003c/strong>\n              \u003c/div>\n              \u003cdiv class=\"result-box highlight\">\n                \u003cspan>월 손익분기점 (BEP)\u003c/span>\n                \u003cstrong id=\"res-bep-units\">- 건\u003c/strong>\n              \u003c/div>\n              \u003cdiv class=\"result-box highlight\">\n                \u003cspan>월 BEP 매출액\u003c/span>\n                \u003cstrong id=\"res-bep-sales\">- 원\u003c/strong>\n              \u003c/div>\n              \u003cdiv class=\"result-box\">\n                \u003cspan>목표 판매량 기준 월 영업손익\u003c/span>\n                \u003cstrong id=\"res-profit\">- 원\u003c/strong>\n              \u003c/div>\n              \u003cdiv class=\"result-box\">\n                \u003cspan>적자 시 예상 런웨이\u003c/span>\n                \u003cstrong id=\"res-runway\">-\u003c/strong>\n              \u003c/div>\n            \u003c/div>\n            \u003cp id=\"res-advice\" class=\"advice-banner\">\u003c/p>\n          \u003c/div>\n        \u003c/div>\n      \u003c/div>\n    \u003c/section>\n\n    \u003c!-- 5. Modular Canvas (Structure) -->\n    \u003csection id=\"sec-structure\" class=\"section section-alt\">\n      \u003cdiv class=\"container\">\n        \u003cdiv class=\"section-head\">\n          \u003ch2>4단계 · 실행형 사업 설계 캔버스\u003c/h2>\n          \u003cp>시뮬레이터에서 숫자가 맞았다면, 핵심 4개 블록만 내 말로 채워 초안을 완성하세요. 입력 내용은 자동 저장됩니다.\u003c/p>\n        \u003c/div>\n\n        \u003cdiv class=\"canvas-grid\">\n          \u003cdiv class=\"card\">\n            \u003clabel for=\"cv-name\">프로젝트 / 서비스 가칭\u003c/label>\n            \u003cinput type=\"text\" id=\"cv-name\" placeholder=\"예: 동네 가게 단골 정산 도우미\" />\n          \u003c/div>\n          \u003cdiv class=\"card\">\n            \u003clabel for=\"cv-who\">핵심 타겟 고객 (1그룹만 좁혀서)\u003c/label>\n            \u003cinput type=\"text\" id=\"cv-who\" placeholder=\"예: 월 매출 3천만 원 이하 1인 카페·디저트 매장 사장님\" />\n          \u003c/div>\n          \u003cdiv class=\"card\">\n            \u003clabel for=\"cv-problem\">고객이 겪는 구체적 손실·불편\u003c/label>\n            \u003ctextarea id=\"cv-problem\" rows=\"3\" placeholder=\"예: 배달앱·카드사·현금영수증 정산이 제각각이라 매달 세무 정리와 원가 계산에 6시간 이상 소비\">\u003c/textarea>\n          \u003c/div>\n          \u003cdiv class=\"card\">\n            \u003clabel for=\"cv-solution\">핵심 해결책 및 2주 MVP 범위\u003c/label>\n            \u003ctextarea id=\"cv-solution\" rows=\"3\" placeholder=\"예: 포스·배달 정산 CSV를 올리면 재료비 비율과 순이익을 1분 만에 요약해 주는 웹 도구\">\u003c/textarea>\n          \u003c/div>\n          \u003cdiv class=\"card\">\n            \u003clabel for=\"cv-revenue\">과금 모델 및 목표 가격\u003c/label>\n            \u003ctextarea id=\"cv-revenue\" rows=\"2\" placeholder=\"예: 매장당 월 29,000원 구독 (첫 14일 무료 체험)\">\u003c/textarea>\n          \u003c/div>\n          \u003cdiv class=\"card\">\n            \u003clabel for=\"cv-hypothesis\">이번 주 검증할 핵심 가설\u003c/label>\n            \u003ctextarea id=\"cv-hypothesis\" rows=\"2\" placeholder=\"예: 사장님 10명에게 시제품을 보여주면 최소 3명이 월 29,000원 사전 신청을 한다\">\u003c/textarea>\n          \u003c/div>\n        \u003c/div>\n        \u003cdiv class=\"canvas-actions\">\n          \u003cbutton type=\"button\" id=\"btn-copy-md\" class=\"btn btn-primary\">마크다운 설계서 복사\u003c/button>\n          \u003cbutton type=\"button\" id=\"btn-reset-canvas\" class=\"btn btn-outline\">입력 초기화\u003c/button>\n          \u003cspan id=\"copy-status\" class=\"status-msg\" role=\"status\" aria-live=\"polite\">\u003c/span>\n        \u003c/div>\n      \u003c/div>\n    \u003c/section>\n\n    \u003c!-- 6. Principles -->\n    \u003csection id=\"sec-principles\" class=\"section\">\n      \u003cdiv class=\"container\">\n        \u003cdiv class=\"section-head\">\n          \u003ch2>5단계 · 근거와 추정을 가르는 4가지 원칙\u003c/h2>\n          \u003cp>내부 검토용이든 외부 제출용이든, 사실과 가정을 섞지 않아야 실행 판단이 흔들리지 않습니다.\u003c/p>\n        \u003c/div>\n        \u003cdiv class=\"grid-4\">\n          \u003carticle class=\"mini-card\">\n            \u003ch4>관찰과 가설 분리\u003c/h4>\n            \u003cp>이미 확인한 인터뷰·결제 사실과, 앞으로 검증할 목표 수치를 문장부터 구분해 적습니다.\u003c/p>\n          \u003c/article>\n          \u003carticle class=\"mini-card\">\n            \u003ch4>산식 동반 표기\u003c/h4>\n            \u003cp>목표 매출 숫자만 적지 않고 ‘유료 고객 × 월 단가 × 유지 개월’ 계산식을 함께 남깁니다.\u003c/p>\n          \u003c/article>\n          \u003carticle class=\"mini-card\">\n            \u003ch4>원문 출처와 기준연도\u003c/h4>\n            \u003cp>시장·인구 통계를 인용할 때는 통계표 제목, 발행 기관, 기준연도, 확인 날짜를 반드시 기록합니다.\u003c/p>\n          \u003c/article>\n          \u003carticle class=\"mini-card\">\n            \u003ch4>행동 단위 검증\u003c/h4>\n            \u003cp>설문조사 응답보다 유료 파일럿, 사전 예약, 결제 버튼 클릭 등 실제 행동으로 가설을 검증합니다.\u003c/p>\n          \u003c/article>\n        \u003c/div>\n      \u003c/div>\n    \u003c/section>\n\n    \u003c!-- 7. Checkpoints (Funding Track Comparison) -->\n    \u003csection id=\"sec-checkpoints\" class=\"section section-alt\">\n      \u003cdiv class=\"container\">\n        \u003cdiv class=\"section-head\">\n          \u003ch2>6단계 · 한국 창업 자금 조달 경로별 핵심 포인트\u003c/h2>\n          \u003cp>현재 내 트랙과 매출 단계에 맞는 자금원을 고르세요.\u003c/p>\n        \u003c/div>\n        \u003cdiv class=\"table-wrap card\">\n          \u003ctable>\n            \u003cthead>\n              \u003ctr>\n                \u003cth>자금 유형\u003c/th>\n                \u003cth>적합 단계\u003c/th>\n                \u003cth>핵심 평가 기준\u003c/th>\n                \u003cth>주의할 점\u003c/th>\n              \u003c/tr>\n            \u003c/thead>\n            \u003ctbody>\n              \u003ctr>\n                \u003ctd>정부 창업지원사업 (예창패·초창패)\u003c/td>\n                \u003ctd>예비 ~ 창업 3년 이내\u003c/td>\n                \u003ctd>문제의 시급성, 팀 실행 역량, 고용·매출 성장성\u003c/td>\n                \u003ctd>자부담금(현금·현물)과 정산 규정, 중복수혜 제한 확인\u003c/td>\n              \u003c/tr>\n              \u003ctr>\n                \u003ctd>정책자금 융자 (중진공·소진공·신보/기보)\u003c/td>\n                \u003ctd>사업자 등록 및 초기 매출 발생\u003c/td>\n                \u003ctd>대표자 신용, 업력·매출 증빙, 기술·사업성 평가\u003c/td>\n                \u003ctd>상환 의무가 있는 부채이므로 월 고정비에 이자·원금 반영 필수\u003c/td>\n              \u003c/tr>\n              \u003ctr>\n                \u003ctd>엔젤 · 시드 투자\u003c/td>\n                \u003ctd>초기 트랙션 및 높은 확장성\u003c/td>\n                \u003ctd>시장 크기, 재방문율·성장률, 팀의 독점적 강점\u003c/td>\n                \u003ctd>지분 희석과 마일스톤 압박, 단위경제 개선 계획 필요\u003c/td>\n              \u003c/tr>\n            \u003c/tbody>\n          \u003c/table>\n        \u003c/div>\n      \u003c/div>\n    \u003c/section>\n\n    \u003c!-- 8. Official Korean Sources -->\n    \u003csection id=\"sec-sources\" class=\"section\">\n      \u003cdiv class=\"container\">\n        \u003cdiv class=\"section-head\">\n          \u003ch2>7단계 · 한국 창업가 공식 자료원 연결 허브\u003c/h2>\n          \u003cp>공고 원문, 국가 통계, 법령 확인은 반드시 공식 포털에서 직접 대조하세요.\u003c/p>\n        \u003c/div>\n        \u003cdiv class=\"grid-4\">\n          \u003ca class=\"source-card\" href=\"https://www.k-startup.go.kr/\" target=\"_blank\" rel=\"noopener noreferrer\">\n            \u003cstrong>K-Startup 창업지원포털\u003c/strong>\n            \u003cspan>예창패·초창패 등 정부 창업지원사업 공고 및 공식 양식 확인\u003c/span>\n          \u003c/a>\n          \u003ca class=\"source-card\" href=\"https://kosis.kr/\" target=\"_blank\" rel=\"noopener noreferrer\">\n            \u003cstrong>KOSIS 국가통계포털\u003c/strong>\n            \u003cspan>시장 규모, 가구·사업체 수, 업종별 통계표 및 기준연도 조회\u003c/span>\n          \u003c/a>\n          \u003ca class=\"source-card\" href=\"https://www.bizinfo.go.kr/\" target=\"_blank\" rel=\"noopener noreferrer\">\n            \u003cstrong>기업마당\u003c/strong>\n            \u003cspan>중앙부처·지자체별 지원사업 통합 검색 및 일정 비교\u003c/span>\n          \u003c/a>\n          \u003ca class=\"source-card\" href=\"https://www.law.go.kr/\" target=\"_blank\" rel=\"noopener noreferrer\">\n            \u003cstrong>국가법령정보센터\u003c/strong>\n            \u003cspan>업종별 인허가, 전자상거래·개인정보 등 현행 법령 확인\u003c/span>\n          \u003c/a>\n        \u003c/div>\n      \u003c/div>\n    \u003c/section>\n\n    \u003c!-- 9. Weekly Execution Checklist -->\n    \u003csection id=\"sec-checklist\" class=\"section section-alt\">\n      \u003cdiv class=\"container\">\n        \u003cdiv class=\"section-head\">\n          \u003ch2>8단계 · 런칭·제출 전 주간 실행 체크리스트\u003c/h2>\n          \u003cp>서류 완성보다 실제 시장 반응과 증빙을 확인하는 8가지 행동입니다.\u003c/p>\n        \u003c/div>\n        \u003cdiv class=\"card checklist-card\">\n          \u003cdiv class=\"progress-row\">\n            \u003cspan id=\"check-summary\">0 / 8 완료\u003c/span>\n            \u003cdiv class=\"progress-bar\">\u003cdiv id=\"check-bar\" class=\"progress-fill\">\u003c/div>\u003c/div>\n          \u003c/div>\n          \u003cul id=\"checklist-items\" class=\"checklist\">\n            \u003cli>\u003clabel>\u003cinput type=\"checkbox\" data-key=\"c1\" /> 타겟 고객 10명과 직접 인터뷰하고 불편 빈도를 기록했다\u003c/label>\u003c/li>\n            \u003cli>\u003clabel>\u003cinput type=\"checkbox\" data-key=\"c2\" /> 단위경제 시뮬레이터에서 월 BEP 판매량과 런웨이를 확인했다\u003c/label>\u003c/li>\n            \u003cli>\u003clabel>\u003cinput type=\"checkbox\" data-key=\"c3\" /> 무료 테스트 또는 사전예약 페이지를 열어 실제 전환율을 봤다\u003c/label>\u003c/li>\n            \u003cli>\u003clabel>\u003cinput type=\"checkbox\" data-key=\"c4\" /> 시장 통계 수치마다 기관명·통계표명·기준연도를 붙였다\u003c/label>\u003c/li>\n            \u003cli>\u003clabel>\u003cinput type=\"checkbox\" data-key=\"c5\" /> 업종 관련 인허가·통신판매업·개인정보 규정을 확인했다\u003c/label>\u003c/li>\n            \u003cli>\u003clabel>\u003cinput type=\"checkbox\" data-key=\"c6\" /> 지원할 공고의 자격·제외 대상·자부담 비율을 원문에서 확인했다\u003c/label>\u003c/li>\n            \u003cli>\u003clabel>\u003cinput type=\"checkbox\" data-key=\"c7\" /> 팀원·외주 역할 분담과 부족한 역량 충원 계획을 적었다\u003c/label>\u003c/li>\n            \u003cli>\u003clabel>\u003cinput type=\"checkbox\" data-key=\"c8\" /> 지인·멘토 1명 이상에게 3분 내 핵심이 이해되는지 피드백을 받았다\u003c/label>\u003c/li>\n          \u003c/ul>\n        \u003c/div>\n      \u003c/div>\n    \u003c/section>\n\n    \u003c!-- 10. FAQ -->\n    \u003csection id=\"sec-faq\" class=\"section\">\n      \u003cdiv class=\"container\">\n        \u003cdiv class=\"section-head\">\n          \u003ch2>자주 묻는 질문\u003c/h2>\n          \u003cp>런치패스 사용 및 데이터 보관 방식에 대한 안내입니다.\u003c/p>\n        \u003c/div>\n        \u003cdiv class=\"faq-list\">\n          \u003cdetails class=\"card\" open>\n            \u003csummary>입력한 사업 아이디어와 수치는 외부 서버로 전송되나요?\u003c/summary>\n            \u003cp>아니요. 런치패스는 별도 회원가입이나 외부 AI 서버 전송 없이 사용자의 브라우저(localStorage)에만 데이터를 저장합니다.\u003c/p>\n          \u003c/details>\n          \u003cdetails class=\"card\">\n            \u003csummary>작성한 내용을 HWP나 노션 문서로 옮길 수 있나요?\u003c/summary>\n            \u003cp>상단 또는 캔버스 하단의 ‘설계서(.md) 저장’ 또는 ‘마크다운 설계서 복사’를 누르면 시뮬레이터 수치와 캔버스 내용이 정리된 마크다운을 바로 붙여넣을 수 있습니다.\u003c/p>\n          \u003c/details>\n          \u003cdetails class=\"card\">\n            \u003csummary>정부지원사업 외에 소상공인·1인 창업에도 쓸 수 있나요?\u003c/summary>\n            \u003cp>네. ‘로컬 · 소상공인’ 또는 ‘이커머스 · 브랜드’ 트랙을 선택하면 임차료·4대보험·수수료를 반영한 BEP 중심으로 계획을 세울 수 있습니다.\u003c/p>\n          \u003c/details>\n        \u003c/div>\n      \u003c/div>\n    \u003c/section>\n  \u003c/main>\n\n  \u003cfooter class=\"footer\">\n    \u003cdiv class=\"container footer-inner\">\n      \u003cspan>런치패스 (LaunchPath) · 한국 창업가용 실행 중심 사업 설계 코파일럿\u003c/span>\n      \u003cspan>로컬 저장 기반 · 외부 서버 전송 없음\u003c/span>\n    \u003c/div>\n  \u003c/footer>\n\n  \n\u003c/body>\n\u003c/html>\n"}};</script>
+<script>
+// reversebusiness 뷰어. report.json(rebiz/report@1)을 한 장으로 그린다.
+// 볼거리(해부 장면, 구조도, 비교)는 stage.js 와 sections.js 가 그린다.
+// 의존성 없음. 리포트 내용은 전부 textContent 로만 넣는다(HTML 로 해석하지 않음).
+(function () {
+  'use strict';
+
+  var T = {
+    ko: {
+      open: '다른 리포트 열기', pick: '파일 고르기',
+      empty_title: 'report.json 을 여기에 놓으세요',
+      empty_sub: '파일은 이 브라우저 안에서만 읽습니다. 어디로도 보내지 않습니다.',
+      foot_line: '이 리포트는 공개적으로 관찰한 것만 담습니다. 추정은 추정으로, 모르는 것은 모름으로 적습니다. 공부와 기획을 위한 정리이며 법률 자문이 아닙니다.',
+      bad_file: '이 파일은 reversebusiness 리포트가 아니에요. schema 가 "rebiz/report@1" 인 report.json 을 넣어 주세요.',
+      bad_json: 'JSON 으로 읽을 수 없는 파일이에요.',
+      observed: '관찰', inferred: '추정', unknown: '모름', code: '코드 흔적',
+      code_note: '코드 흔적은 내려온 코드 안에서만 본 것입니다. 지금 그렇다는 뜻이 아닙니다.', code_screens: '코드에서만 이름이 보인 화면 (열어 보지 않음)',
+      depth_title: '읽은 깊이', d_surface: '겉 읽기', d_flow: '흐름 읽기', d_code: '속 읽기', d_surface_s: '화면의 글과 구조', d_flow_s: '펼치기와 요청이 나간 곳', d_code_s: '내려온 코드 안의 이름',
+      ds_done: '읽음', ds_partial: '일부만', ds_skipped: '안 함', ds_blocked: '약관이 막음', ds_failed: '실패', seen_flow: '흐름에서 봄', seen_code: '코드에서 봄',
+      tally_title: '이 리포트의 문장', tally_note_a: '따로 정리한 모르는 것 ', tally_note_b: '건', evidence_n: '근거 ',
+      m_date: '분석일', m_rel: '관계', m_scope: '범위', m_method: '방법', m_terms: '이용약관', m_by: '분석', m_url: '주소',
+      own: '내 것 (소스 읽기 가능)', third: '남의 것 (공개된 것만)',
+      terms_checked: '확인함', 'terms_robots-only': 'robots.txt 만 확인 (약관은 아직 읽지 않음)', 'terms_not-applicable': '해당 없음', 'terms_not-found': '찾지 못함',
+      thin_a: '읽은 글이 ', thin_b: '자뿐이라 모름이 많습니다.', thin_next: '다음에 할 일: ', read_rendered: '브라우저가 그린 화면을 읽음', read_html: '받은 HTML 만 읽음', m_read: '읽은 방식', chars: '자',
+      c1: '누가 왜 돈을 내는가', c2: '핵심 사용자 흐름', c3: '화면과 기능 지도', c4: '기술 구성', c5: '근거와 모르는 것', c6: '내 버전 명세',
+      customer: '고객', problem: '문제', price: '가격', revenue: '공개된 숫자',
+      revenue_empty: '공개된 근거가 있는 숫자가 없어 비워 둠',
+      signup: '가입', first_value: '첫 가치', payment: '결제', arrive: '유입', 'return': '다시 오기', other: '단계',
+      draft: '자동 초안', no_one_line: '한 줄 요약은 아직 비어 있습니다. 에이전트가 읽고 채웁니다.', spec_empty: '아직 만들지 않음. 해부만 한 리포트입니다. 내 버전까지 가려면 에이전트에게 이 리포트를 넘겨 6번 칸을 채우게 하세요.',
+      unknowns: '모르는 것', ledger: '근거 장부', why: '이유', next: '알아낼 방법', from_cell: '칸',
+      none_unknown: '따로 정리한 항목 없음',
+      idx_evidence: '근거', idx_unknowns: '모르는 것', idx_diff: '차별점', idx_mvp: '최소 기능',
+      proposal: '제안', same_problem: '같은 문제', who: '누구를 위해', mvp: '최소 기능', not_taken: '가져오지 않는 것', diff: '차별점'
+    },
+    en: {
+      open: 'Open another report', pick: 'Choose file',
+      empty_title: 'Drop a report.json here',
+      empty_sub: 'The file is read inside this browser only. Nothing is sent anywhere.',
+      foot_line: 'This report holds only what was publicly observed. Inferences are marked as inferred, unknowns as unknown. It is a study and planning note, not legal advice.',
+      bad_file: 'This is not a reversebusiness report. Use a report.json whose schema is "rebiz/report@1".',
+      bad_json: 'This file could not be read as JSON.',
+      observed: 'OBSERVED', inferred: 'INFERRED', unknown: 'UNKNOWN', code: 'CODE TRACE',
+      code_note: 'A code trace was seen only inside the downloaded code. It does not mean it is true today.', code_screens: 'Screens named only in code (not opened)',
+      depth_title: 'READING DEPTH', d_surface: 'Surface', d_flow: 'Flow', d_code: 'Code', d_surface_s: 'Text and structure on screen', d_flow_s: 'Expanding, and where requests go', d_code_s: 'Names inside the downloaded code',
+      ds_done: 'READ', ds_partial: 'PARTIAL', ds_skipped: 'NOT DONE', ds_blocked: 'BLOCKED BY TERMS', ds_failed: 'FAILED', seen_flow: 'SEEN IN FLOW', seen_code: 'SEEN IN CODE',
+      tally_title: 'STATEMENTS IN THIS REPORT', tally_note_a: 'Open questions listed: ', tally_note_b: '', evidence_n: 'Evidence ',
+      m_date: 'DATE', m_rel: 'RELATION', m_scope: 'SCOPE', m_method: 'METHOD', m_terms: 'TERMS', m_by: 'ANALYST', m_url: 'URL',
+      own: 'Own product (source readable)', third: 'Third party (public material only)',
+      terms_checked: 'Checked', 'terms_robots-only': 'robots.txt only (terms not read yet)', 'terms_not-applicable': 'Not applicable', 'terms_not-found': 'Not found',
+      thin_a: 'Only ', thin_b: ' characters could be read, so many items are unknown.', thin_next: 'Next: ', read_rendered: 'Read from the page as drawn by a browser', read_html: 'Read from the received HTML only', m_read: 'READ', chars: ' chars',
+      c1: 'Who pays, and why', c2: 'Core user flow', c3: 'Screen and feature map', c4: 'Tech setup', c5: 'Evidence and unknowns', c6: 'My version spec',
+      customer: 'CUSTOMER', problem: 'PROBLEM', price: 'PRICE', revenue: 'PUBLIC NUMBERS',
+      revenue_empty: 'Left empty: no number with a public source',
+      signup: 'SIGN-UP', first_value: 'FIRST VALUE', payment: 'PAYMENT', arrive: 'ARRIVE', 'return': 'RETURN', other: 'STEP',
+      draft: 'AUTO DRAFT', no_one_line: 'The one-line summary is still empty. Your agent fills it in.', spec_empty: 'Not made yet. This report covers the dissection only. To go on to your own version, hand it to your agent to fill in cell 6.',
+      unknowns: 'UNKNOWNS', ledger: 'EVIDENCE LEDGER', why: 'WHY', next: 'HOW TO FIND OUT', from_cell: 'CELL',
+      none_unknown: 'No separate items',
+      idx_evidence: 'EVIDENCE', idx_unknowns: 'UNKNOWNS', idx_diff: 'DIFFERENCES', idx_mvp: 'FEATURES',
+      proposal: 'PROPOSAL', same_problem: 'SAME PROBLEM', who: 'FOR WHOM', mvp: 'MINIMUM FEATURES', not_taken: 'NOT TAKEN', diff: 'DIFFERENCE'
+    }
+  };
+  var CELL_EN = ['MONEY', 'FLOW', 'MAP', 'TECH', 'EVIDENCE / UNKNOWN', 'MY VERSION'];
+
+  var lang = (typeof navigator !== 'undefined' && /^ko\b/i.test(navigator.language || '')) ? 'ko' : 'en';
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.get('lang') === 'en' || q.get('lang') === 'ko') lang = q.get('lang');
+  } catch (e) {}
+  if (window.__REBIZ__ && (window.__REBIZ__.lang === 'en' || window.__REBIZ__.lang === 'ko')) lang = window.__REBIZ__.lang;
+  var current = null;
+
+  function t(k) { return (T[lang] && T[lang][k]) || T.ko[k] || k; }
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+  function arr(v) { return Array.isArray(v) ? v : []; }
+  function str(v) { return typeof v === 'string' ? v : v == null ? '' : String(v); }
+  function isHttp(u) { return /^https?:\/\//i.test(str(u)); }
+
+  // ---------- small pieces ----------
+  function statusTag(s) {
+    var ok = s === 'observed' || s === 'inferred' || s === 'unknown' || s === 'code';
+    return el('span', 'st ' + (ok ? s : 'unknown'), t(ok ? s : 'unknown'));
+  }
+  function evChips(ids) {
+    return arr(ids).map(function (id) {
+      var b = el('button', 'ev', str(id));
+      b.type = 'button';
+      b.addEventListener('click', function () { jumpToEvidence(str(id)); });
+      return b;
+    });
+  }
+  function jumpToEvidence(id) {
+    var row = document.querySelector('[data-ev="' + id.replace(/[^A-Za-z0-9_-]/g, '') + '"]');
+    if (!row) return;
+    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    row.classList.add('flash');
+    setTimeout(function () { row.classList.remove('flash'); }, 1600);
+  }
+  function claim(c) {
+    var s = c && c.status;
+    var box = el('div', 'claim ' + (s === 'inferred' ? 'inferred' : s === 'observed' ? 'observed' : s === 'code' ? 'code' : 'unknown'));
+    var p = el('p', 'claim-text', str(c && c.text));
+    var tags = el('span', 'claim-tags');
+    tags.appendChild(statusTag(s));
+    evChips(c && c.evidence).forEach(function (n) { tags.appendChild(n); });
+    p.appendChild(document.createTextNode(' '));
+    p.appendChild(tags);
+    box.appendChild(p);
+    return box;
+  }
+  function group(label, claims, emptyText) {
+    var g = el('div', 'group');
+    g.appendChild(el('p', 'group-label lab', label));
+    var list = arr(claims);
+    if (!list.length) g.appendChild(el('p', 'group-empty', emptyText || t('unknown')));
+    list.forEach(function (c) { g.appendChild(claim(c)); });
+    return g;
+  }
+  function cell(no, extraClass) {
+    var c = el('article', 'cell' + (extraClass ? ' ' + extraClass : ''));
+    c.id = 'cell-' + no;
+    var head = el('div', 'cell-head');
+    head.appendChild(el('span', 'cell-no', '0' + no));
+    var titles = el('div');
+    titles.appendChild(el('span', 'cell-en', CELL_EN[no - 1]));
+    titles.appendChild(el('h2', 'cell-title', t('c' + no)));
+    head.appendChild(titles);
+    c.appendChild(head);
+    return c;
+  }
+  function list(items, cls) {
+    var ul = el('ul', cls);
+    arr(items).forEach(function (x) { ul.appendChild(el('li', null, str(x))); });
+    return ul;
+  }
+
+  // ---------- counting ----------
+  function countAll(r) {
+    var n = { observed: 0, inferred: 0, unknown: 0, code: 0 };
+    var s = (r && r.sections) || {};
+    function add(c) { if (c && n[c.status] !== undefined) n[c.status] += 1; }
+    var m = s.money || {};
+    ['customer', 'problem', 'price', 'revenue'].forEach(function (k) { arr(m[k]).forEach(add); });
+    arr((s.flow || {}).steps).forEach(add);
+    arr((s.map || {}).screens).forEach(add);
+    arr((s.tech || {}).items).forEach(add);
+    return n;
+  }
+  // 칸 안에서 모름으로 둔 문장을 5번 칸에 다시 모은다.
+  function gatherUnknownClaims(r) {
+    var out = [];
+    var s = (r && r.sections) || {};
+    function take(no, c) { if (c && c.status === 'unknown') out.push({ no: no, text: str(c.text || c.name) }); }
+    var m = s.money || {};
+    ['customer', 'problem', 'price', 'revenue'].forEach(function (k) { arr(m[k]).forEach(function (c) { take(1, c); }); });
+    arr((s.flow || {}).steps).forEach(function (c) { take(2, c); });
+    arr((s.map || {}).screens).forEach(function (c) { take(3, c); });
+    arr((s.tech || {}).items).forEach(function (c) { take(4, c); });
+    return out;
+  }
+
+  function countCell(r, no) {
+    var n = { observed: 0, inferred: 0, unknown: 0, code: 0 };
+    var s = (r && r.sections) || {};
+    function add(c) { if (c && n[c.status] !== undefined) n[c.status] += 1; }
+    if (no === 1) { var m = s.money || {}; ['customer', 'problem', 'price', 'revenue'].forEach(function (k) { arr(m[k]).forEach(add); }); }
+    if (no === 2) arr((s.flow || {}).steps).forEach(add);
+    if (no === 3) arr((s.map || {}).screens).forEach(add);
+    if (no === 4) arr((s.tech || {}).items).forEach(add);
+    return n;
+  }
+  // 여섯 칸을 한 줄로 먼저 보여 주는 띠.
+  function renderIndex(r) {
+    var box = $('index');
+    box.textContent = '';
+    var s = r.sections || {};
+    for (var no = 1; no <= 6; no++) {
+      var a = el('a', 'idx');
+      a.href = '#cell-' + no;
+      a.appendChild(el('span', 'idx-no', '0' + no));
+      a.appendChild(el('span', 'idx-title', t('c' + no)));
+      var line = el('span', 'idx-counts');
+      if (no <= 4) {
+        var n = countCell(r, no);
+        ['observed', 'inferred', 'unknown'].concat(n.code ? ['code'] : []).forEach(function (k) {
+          var c = el('span', 'idx-c ' + k + (n[k] ? '' : ' zero'));
+          c.appendChild(el('i'));
+          c.appendChild(document.createTextNode(t(k) + ' ' + n[k]));
+          line.appendChild(c);
+        });
+      } else if (no === 5) {
+        line.appendChild(el('span', 'idx-c plain', t('idx_evidence') + ' ' + arr(r.evidence).length));
+        var u = el('span', 'idx-c unknown');
+        u.appendChild(el('i'));
+        u.appendChild(document.createTextNode(t('idx_unknowns') + ' ' + (arr(s.unknowns).length + gatherUnknownClaims(r).length)));
+        line.appendChild(u);
+      } else {
+        line.appendChild(el('span', 'idx-c plain', t('idx_diff') + ' ' + arr((s.my_version || {}).differences).length));
+        line.appendChild(el('span', 'idx-c plain', t('idx_mvp') + ' ' + arr((s.my_version || {}).mvp).length));
+      }
+      a.appendChild(line);
+      box.appendChild(a);
+    }
+  }
+
+  // ---------- hero ----------
+  function renderHero(r) {
+    var m = r.meta || {};
+    var tg = m.target || {};
+    $('h-kind').textContent = 'REVERSE BUSINESS  ·  ' + str(tg.kind || '').toUpperCase() + (m.draft ? '  ·  ' + t('draft') : '');
+    $('h-name').textContent = str(tg.name);
+    $('h-line').textContent = str(m.one_line) || t('no_one_line');
+    $('h-line').classList.toggle('is-empty', !str(m.one_line));
+    // 읽은 글이 얇으면 맨 위에 작게 알린다.
+    var rd = m.read && typeof m.read === 'object' ? m.read : null;
+    var thin = $('h-thin');
+    thin.hidden = !(rd && rd.thin);
+    thin.textContent = '';
+    if (rd && rd.thin) {
+      thin.appendChild(el('b', null, t('thin_a') + Number(rd.chars || 0) + t('thin_b')));
+      if (lang === 'ko' && str(rd.next)) thin.appendChild(document.createTextNode(' ' + t('thin_next') + str(rd.next)));
+    }
+    document.title = str(tg.name) + ' · reversebusiness';
+
+    var dl = $('h-meta');
+    dl.textContent = '';
+    function row(k, v, cls) {
+      if (!v) return;
+      dl.appendChild(el('dt', 'lab', t(k)));
+      var dd = el('dd', cls);
+      if (v instanceof Node) dd.appendChild(v); else dd.textContent = v;
+      dl.appendChild(dd);
+    }
+    row('m_date', str(m.analyzed_at));
+    row('m_rel', tg.relation === 'own' ? t('own') : t('third'), tg.relation === 'own' ? 'own' : null);
+    if (isHttp(tg.url)) {
+      var a = el('a', null, str(tg.url));
+      a.href = str(tg.url); a.target = '_blank'; a.rel = 'noopener noreferrer';
+      row('m_url', a);
+    }
+    if (m.read && typeof m.read === 'object') row('m_read', t(m.read.mode === 'rendered' ? 'read_rendered' : 'read_html') + ' · ' + Number(m.read.chars || 0) + t('chars'));
+    row('m_scope', str(m.scope));
+    row('m_method', arr(m.method).map(str).join(' / '));
+    var terms = m.terms || {};
+    row('m_terms', [t('terms_' + str(terms.status)), str(terms.note)].filter(Boolean).join(' · '));
+    row('m_by', str(m.analyst));
+
+    var n = countAll(r);
+    var total = n.observed + n.inferred + n.unknown || 1;
+    var box = $('h-tally');
+    box.textContent = '';
+    box.appendChild(el('p', 'tally-title lab', t('tally_title')));
+    var nums = el('div', 'tally-nums');
+    ['observed', 'inferred', 'unknown'].forEach(function (k) {
+      var d = el('div', 'tally-num ' + k);
+      d.appendChild(el('b', null, n[k]));
+      d.appendChild(el('span', null, t(k)));
+      nums.appendChild(d);
+    });
+    box.appendChild(nums);
+    var bar = el('div', 'tally-bar');
+    ['observed', 'inferred', 'unknown'].forEach(function (k) {
+      if (!n[k]) return;
+      var i = el('i', k);
+      i.style.flex = String(n[k] / total);
+      bar.appendChild(i);
+    });
+    box.appendChild(bar);
+    var note = el('p', 'tally-note');
+    note.appendChild(document.createTextNode(t('tally_note_a')));
+    note.appendChild(el('b', null, arr((r.sections || {}).unknowns).length));
+    note.appendChild(document.createTextNode(t('tally_note_b') + '  ·  ' + t('evidence_n')));
+    note.appendChild(el('b', null, arr(r.evidence).length));
+    box.appendChild(note);
+    if (n.code) {
+      var cn = el('p', 'tally-code');
+      cn.appendChild(el('span', 'st code', t('code') + ' ' + n.code));
+      cn.appendChild(document.createTextNode(' ' + t('code_note')));
+      box.appendChild(cn);
+    }
+    renderDepth(m);
+  }
+
+  // 읽은 깊이: 겉, 흐름, 속 가운데 어디까지 읽었고 왜 멈췄는지.
+  function renderDepth(m) {
+    var box = $('h-depth');
+    box.textContent = '';
+    var d = m.depth && typeof m.depth === 'object' ? m.depth : null;
+    box.hidden = !d;
+    if (!d) return;
+    box.appendChild(el('p', 'depth-title lab', t('depth_title')));
+    var row = el('div', 'depth-row');
+    ['surface', 'flow', 'code'].forEach(function (key, i) {
+      var st = arr(d.steps).filter(function (x) { return x && x.key === key; })[0] || { state: 'skipped', note: '' };
+      var state = /^(done|partial|skipped|blocked|failed)$/.test(st.state) ? st.state : 'skipped';
+      var c = el('div', 'depth-step ' + state);
+      var head = el('p', 'depth-head');
+      head.appendChild(el('span', 'depth-no', '0' + (i + 1)));
+      head.appendChild(el('b', null, t('d_' + key)));
+      head.appendChild(el('span', 'depth-state lab', t('ds_' + state)));
+      c.appendChild(head);
+      c.appendChild(el('p', 'depth-sub', t('d_' + key + '_s')));
+      if (str(st.note)) c.appendChild(el('p', 'depth-note', str(st.note)));
+      row.appendChild(c);
+    });
+    box.appendChild(row);
+  }
+
+  // ---------- six cells ----------
+  function renderGrid(r) {
+    var s = r.sections || {};
+    var grid = $('grid');
+    grid.textContent = '';
+
+    // 01 money
+    var c1 = cell(1);
+    var m = s.money || {};
+    c1.appendChild(group(t('customer'), m.customer));
+    c1.appendChild(group(t('problem'), m.problem));
+    c1.appendChild(group(t('price'), m.price));
+    c1.appendChild(group(t('revenue'), m.revenue, t('revenue_empty')));
+    grid.appendChild(c1);
+
+    // 02 flow
+    var c2 = cell(2);
+    var ol = el('ol', 'steps');
+    arr((s.flow || {}).steps).forEach(function (st) {
+      var li = el('li', 'step');
+      var lab = el('div', 'step-label');
+      lab.appendChild(el('span', null, str(st.label)));
+      if (st.stage && st.stage !== 'other') lab.appendChild(el('span', 'stage lab', t(st.stage)));
+      li.appendChild(lab);
+      li.appendChild(claim(st));
+      ol.appendChild(li);
+    });
+    c2.appendChild(ol);
+    grid.appendChild(c2);
+
+    // 03 map
+    var c3 = cell(3);
+    var codeScreens = arr((s.map || {}).screens).filter(function (sc) { return sc && sc.status === 'code'; });
+    arr((s.map || {}).screens).forEach(function (sc) {
+      if (sc && sc.status === 'code') return;
+      var d = el('div', 'screen');
+      var name = el('p', 'screen-name');
+      name.appendChild(el('span', null, str(sc.name)));
+      var tags = el('span', 'claim-tags');
+      tags.appendChild(statusTag(sc.status));
+      evChips(sc.evidence).forEach(function (n) { tags.appendChild(n); });
+      name.appendChild(tags);
+      d.appendChild(name);
+      d.appendChild(el('p', 'screen-purpose', str(sc.purpose)));
+      if (arr(sc.features).length) d.appendChild(list(sc.features, 'features'));
+      c3.appendChild(d);
+    });
+    if (codeScreens.length) {
+      // 코드에서만 이름이 보인 화면은 점선으로 따로 모은다.
+      var cs = el('div', 'screen screen-code');
+      var head = el('p', 'screen-name');
+      head.appendChild(el('span', null, t('code_screens')));
+      var tg = el('span', 'claim-tags');
+      tg.appendChild(el('span', 'st code', t('code') + ' ' + codeScreens.length));
+      evChips(codeScreens[0].evidence).forEach(function (n) { tg.appendChild(n); });
+      head.appendChild(tg);
+      cs.appendChild(head);
+      var ul = el('ul', 'features code-routes');
+      codeScreens.forEach(function (sc) { var li = el('li', null, str(sc.name)); li.title = str(sc.purpose); ul.appendChild(li); });
+      cs.appendChild(ul);
+      c3.appendChild(cs);
+    }
+    grid.appendChild(c3);
+
+    // 04 tech
+    var c4 = cell(4);
+    arr((s.tech || {}).items).forEach(function (it) {
+      var row = el('div', 'tech-row');
+      row.appendChild(el('div', 'tech-layer lab', str(it.layer)));
+      row.appendChild(claim(it));
+      c4.appendChild(row);
+    });
+    grid.appendChild(c4);
+
+    // 05 evidence + unknowns (wide)
+    var c5 = cell(5, 'wide-2');
+    var split = el('div', 'split');
+    var ub = el('section', 'unknown-box');
+    var unknowns = arr(s.unknowns);
+    var gathered = gatherUnknownClaims(r);
+    var ul = el('p', 'box-label lab');
+    ul.appendChild(document.createTextNode(t('unknowns')));
+    ul.appendChild(el('span', null, String(unknowns.length + gathered.length)));
+    ub.appendChild(ul);
+    unknowns.forEach(function (u) {
+      var d = el('div', 'unk');
+      d.appendChild(el('p', 'unk-q', str(u.question)));
+      if (u.why) { var w = el('p', 'unk-line'); w.appendChild(el('b', 'lab', t('why'))); w.appendChild(document.createTextNode(str(u.why))); d.appendChild(w); }
+      if (u.next) { var x = el('p', 'unk-line'); x.appendChild(el('b', 'lab', t('next'))); x.appendChild(document.createTextNode(str(u.next))); d.appendChild(x); }
+      ub.appendChild(d);
+    });
+    gathered.forEach(function (g) {
+      var d = el('div', 'unk');
+      var p = el('p', 'unk-line');
+      p.appendChild(el('span', 'unk-from lab', '0' + g.no + ' ' + t('from_cell')));
+      p.appendChild(document.createTextNode(g.text));
+      d.appendChild(p);
+      ub.appendChild(d);
+    });
+    if (!unknowns.length && !gathered.length) ub.appendChild(el('p', 'unk-line', t('none_unknown')));
+    split.appendChild(ub);
+
+    var lg = el('section', 'ledger');
+    var ll = el('p', 'box-label lab');
+    ll.appendChild(document.createTextNode(t('ledger')));
+    ll.appendChild(el('span', null, String(arr(r.evidence).length)));
+    lg.appendChild(ll);
+    arr(r.evidence).forEach(function (e) {
+      var row = el('div', 'ev-row');
+      row.setAttribute('data-ev', str(e.id).replace(/[^A-Za-z0-9_-]/g, ''));
+      row.appendChild(el('span', 'ev-id', str(e.id)));
+      row.appendChild(el('span', 'ev-type', str(e.type)));
+      if (e.seen === 'flow' || e.seen === 'code') row.classList.add('seen-' + e.seen);
+      var body = el('div');
+      var ref = el('p', 'ev-ref');
+      if (e.type === 'url' && isHttp(e.ref)) {
+        var a = el('a', null, str(e.ref));
+        a.href = str(e.ref); a.target = '_blank'; a.rel = 'noopener noreferrer';
+        ref.appendChild(a);
+      } else ref.textContent = str(e.ref);
+      body.appendChild(ref);
+      var note = [e.seen === 'flow' ? t('seen_flow') : e.seen === 'code' ? t('seen_code') : '', str(e.note), str(e.seen_at)].filter(Boolean).join('  ·  ');
+      if (note) body.appendChild(el('p', 'ev-note', note));
+      row.appendChild(body);
+      lg.appendChild(row);
+    });
+    split.appendChild(lg);
+    c5.appendChild(split);
+    grid.appendChild(c5);
+
+    // 06 my version (full width)
+    var c6 = cell(6, 'wide-3');
+    var mv = s.my_version || {};
+    var spec = el('div', 'spec');
+    var left = el('div');
+    if (!str(mv.working_name) && !arr(mv.mvp).length) {
+      c6.appendChild(el('p', 'group-empty', t('spec_empty')));
+      grid.appendChild(c6);
+      return;
+    }
+    var nm = el('p', 'spec-name', str(mv.working_name));
+    nm.appendChild(el('span', 'spec-tag lab', t('proposal')));
+    left.appendChild(nm);
+    left.appendChild(el('p', 'group-label lab', t('same_problem')));
+    left.appendChild(el('p', 'spec-text', str(mv.same_problem)));
+    left.appendChild(el('p', 'group-label lab', t('who')));
+    left.appendChild(el('p', 'spec-text', str(mv.who)));
+    spec.appendChild(left);
+    var right = el('div');
+    var diffs = el('div', 'diffs');
+    arr(mv.differences).forEach(function (d, i) {
+      var b = el('div', 'diff');
+      b.appendChild(el('span', 'diff-no lab', t('diff').toUpperCase() + ' 0' + (i + 1)));
+      b.appendChild(el('p', 'diff-title', str(d && d.title)));
+      b.appendChild(el('p', 'diff-text', str(d && d.text)));
+      diffs.appendChild(b);
+    });
+    right.appendChild(diffs);
+    var cols = el('div', 'spec-cols');
+    var a1 = el('div'); a1.appendChild(el('p', 'group-label lab', t('mvp'))); a1.appendChild(list(mv.mvp, 'spec-list'));
+    var a2 = el('div'); a2.appendChild(el('p', 'group-label lab', t('not_taken'))); a2.appendChild(list(mv.not_taken, 'spec-list no'));
+    cols.appendChild(a1); cols.appendChild(a2);
+    right.appendChild(cols);
+    spec.appendChild(right);
+    c6.appendChild(spec);
+    grid.appendChild(c6);
+  }
+
+  // ---------- load / show ----------
+  function applyStaticText() {
+    document.documentElement.lang = lang;
+    if (window.RebizSections) window.RebizSections.staticText(lang);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (n) { n.textContent = t(n.getAttribute('data-t')); });
+    $('btn-lang').textContent = lang === 'ko' ? 'EN' : '한국어';
+  }
+  function show(r) {
+    current = r;
+    $('empty').hidden = true;
+    $('report').hidden = false;
+    renderHero(r);
+    renderIndex(r);
+    renderGrid(r);
+    if (window.RebizSections) window.RebizSections.render(r, lang, jumpToEvidence);
+    window.scrollTo(0, 0);
+  }
+  function showEmpty(msg) {
+    $('report').hidden = true;
+    $('empty').hidden = false;
+    $('empty-err').textContent = msg || '';
+  }
+  function accept(text) {
+    var r;
+    try { r = JSON.parse(text); } catch (e) { return showEmpty(t('bad_json')); }
+    if (!r || r.schema !== 'rebiz/report@1' || !r.sections) return showEmpty(t('bad_file'));
+    show(r);
+  }
+  function readFile(f) {
+    if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () { accept(String(fr.result)); };
+    fr.onerror = function () { showEmpty(t('bad_json')); };
+    fr.readAsText(f);
+  }
+
+  function init() {
+    applyStaticText();
+    $('btn-open').addEventListener('click', function () { $('file').click(); });
+    $('btn-pick').addEventListener('click', function () { $('file').click(); });
+    $('file').addEventListener('change', function (e) { readFile(e.target.files && e.target.files[0]); e.target.value = ''; });
+    $('btn-lang').addEventListener('click', function () {
+      lang = lang === 'ko' ? 'en' : 'ko';
+      applyStaticText();
+      if (current) { renderHero(current); renderIndex(current); renderGrid(current); if (window.RebizSections) window.RebizSections.render(current, lang, jumpToEvidence); }
+    });
+    var drop = $('empty');
+    document.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('drag'); });
+    document.addEventListener('dragleave', function () { drop.classList.remove('drag'); });
+    document.addEventListener('drop', function (e) {
+      e.preventDefault();
+      drop.classList.remove('drag');
+      readFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
+    });
+
+    if (window.__REBIZ__ && window.__REBIZ__.report) return accept(JSON.stringify(window.__REBIZ__.report));
+    var src = null;
+    try { src = new URLSearchParams(location.search).get('src'); } catch (e) {}
+    // ?src= 는 같은 자리의 상대 경로만 받는다(웹 서버로 열었을 때).
+    if (src && /^https?:$/.test(location.protocol) && !/^[a-z]+:|^\/\//i.test(src)) {
+      fetch(src).then(function (res) { return res.text(); }).then(accept).catch(function () { showEmpty(t('bad_json')); });
+      return;
+    }
+    showEmpty('');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+<script>
+// reversebusiness 해부 장면. 캔버스 한 장에 그리는 짧은 영화(약 29초)이고, 같은 그림을 9:16 영상으로 저장한다.
+// 의존성 없음. 그리는 재료는 리포트의 숫자와 내 말로 쓴 이름뿐이다. 원본의 화면, 문구, 로고는 쓰지 않는다.
+(function () {
+  'use strict';
+
+  var C = { bg: '#07080A', panel: '#0D0F12', ivory: '#EBE2D2', dim: '#B9B1A3', mute: '#8A8478', gold: '#D6892A', hi: '#F2B45A' };
+  var SANS = '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Helvetica Neue", system-ui, sans-serif';
+  var MONO = '"SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace';
+  var DUR = 29.4;
+  var SC = { title: [0, 2.6], depth: [2.6, 5.4], read: [5.4, 9.4], split: [9.4, 15.6], flow: [15.6, 21.4], mine: [21.4, 26.6], end: [26.6, 29.4] };
+  var STILL = SC.split[1] - 0.9; // 멈춰 놓고 보여 줄 때 쓰는 장면 (층이 다 벌어진 때)
+  var ROLES = ['attract', 'value', 'pay', 'return'];
+  var STAGES = ['arrive', 'first_value', 'signup', 'payment', 'return'];
+  var TXT = {
+    ko: {
+      s0: '읽은 깊이', s0sub: '겉에서 속까지, 허락된 데까지만', d_surface: '겉 읽기', d_flow: '흐름 읽기', d_code: '속 읽기', d_surface_s: '화면의 글과 구조', d_flow_s: '펼치기와 요청이 나간 곳', d_code_s: '내려온 코드 안의 이름',
+      ds_done: '읽음', ds_partial: '일부만', ds_skipped: '안 함', ds_blocked: '약관이 막음', ds_failed: '실패', code: '코드 흔적',
+      s1: '읽기', s1sub: '공개 페이지의 구역을 위에서 아래로', s2: '해부', s2sub: '구역마다 하는 일로 층을 나눕니다',
+      s3: '돈의 흐름', s3sub: '유입에서 다시 오기까지, 확인된 만큼만', s4: '내 버전', s4sub: '구조만 배우고 나머지는 새로 만듭니다',
+      attract: '데려오는 층', value: '가치를 주는 층', pay: '돈 받는 층', 'return': '다시 오게 하는 층', other: '그 밖',
+      arrive: '유입', first_value: '첫 가치', signup: '가입', payment: '결제', back: '다시 오기',
+      observed: '관찰', inferred: '추정', unknown: '모름', blocks: '구역', none: '없음',
+      fresh: ['문구', '이름', '색', '그림'], fresh_t: '새로 만든 것', not_taken: '가져오지 않음',
+      no_mine: '아직 만들지 않음', no_mine2: '해부만 한 리포트입니다. 명세가 채워지면 여기에 그려집니다', spec_only: '명세로 그린 자리',
+      end1: '확인한 만큼만 말합니다', motto: '모두를 위한 AI 교육', tagline: '주소 하나로 사업을 해부합니다', by_role: '층은 추정, 구역 순서는 관찰'
+    },
+    en: {
+      s0: 'DEPTH', s0sub: 'From surface to code, only as far as allowed', d_surface: 'Surface', d_flow: 'Flow', d_code: 'Code', d_surface_s: 'Text and structure on screen', d_flow_s: 'Expanding, and where requests go', d_code_s: 'Names inside the downloaded code',
+      ds_done: 'READ', ds_partial: 'PARTIAL', ds_skipped: 'NOT DONE', ds_blocked: 'BLOCKED BY TERMS', ds_failed: 'FAILED', code: 'CODE TRACE',
+      s1: 'READ', s1sub: 'Sections of the public page, top to bottom', s2: 'DISSECT', s2sub: 'Layers by the job each section does',
+      s3: 'MONEY FLOW', s3sub: 'From arrival to return, only what was confirmed', s4: 'MY VERSION', s4sub: 'Learn the structure, make everything else new',
+      attract: 'Attract layer', value: 'Value layer', pay: 'Pay layer', 'return': 'Return layer', other: 'Other',
+      arrive: 'Arrive', first_value: 'First value', signup: 'Sign-up', payment: 'Payment', back: 'Return',
+      observed: 'OBSERVED', inferred: 'INFERRED', unknown: 'UNKNOWN', blocks: 'SECTIONS', none: 'none',
+      fresh: ['Copy', 'Name', 'Color', 'Images'], fresh_t: 'Made new', not_taken: 'Not taken',
+      no_mine: 'Not made yet', no_mine2: 'Dissection only so far. It appears here once the spec is filled in', spec_only: 'Drawn from the spec',
+      end1: 'We only say what we confirmed', motto: 'AI education for everyone', tagline: 'One URL in, one business dissected', by_role: 'Layers are inferred, section order is observed'
+    }
+  };
+
+  // ---------- small math ----------
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  function seg(t, a, b) { return clamp((t - a) / (b - a), 0, 1); }
+  function ease(k) { return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
+  function easeOut(k) { return 1 - Math.pow(1 - k, 3); }
+  function stageName(T, key) { return key === 'return' ? T.back : T[key]; }
+  function arr(v) { return Array.isArray(v) ? v : []; }
+  function str(v) { return typeof v === 'string' ? v : v == null ? '' : String(v); }
+  function rgba(hex, a) {
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
+  // ---------- model: 리포트에서 그릴 것만 뽑는다 ----------
+  function buildModel(r, mine, lang) {
+    var m = (r && r.meta) || {}, tg = m.target || {}, s = (r && r.sections) || {};
+    var host = '', pathName = '';
+    try { var u = new URL(str(tg.url)); host = u.hostname.replace(/^www\./, ''); pathName = u.pathname === '/' ? '' : u.pathname; } catch (e) {}
+    var n = { observed: 0, inferred: 0, unknown: 0, code: 0 };
+    function add(c) { if (c && n[c.status] !== undefined) n[c.status] += 1; }
+    var mo = s.money || {};
+    ['customer', 'problem', 'price', 'revenue'].forEach(function (k) { arr(mo[k]).forEach(add); });
+    arr((s.flow || {}).steps).forEach(add); arr((s.map || {}).screens).forEach(add); arr((s.tech || {}).items).forEach(add);
+
+    var steps = arr((s.flow || {}).steps);
+    var nodes = STAGES.map(function (st) {
+      var step = steps.filter(function (x) { return x && x.stage === st; })[0];
+      return { key: st, status: step && /^(observed|inferred|unknown)$/.test(step.status) ? step.status : 'unknown', label: step ? str(step.label) : '', text: step ? str(step.text) : '', ev: step ? arr(step.evidence).map(str) : [], missing: !step };
+    });
+
+    var raw = r && r.skeleton && arr(r.skeleton.blocks).length >= 2 ? arr(r.skeleton.blocks) : null;
+    var synthesized = !raw;
+    if (!raw) {
+      var roleOf = { arrive: 'attract', first_value: 'value', signup: 'pay', payment: 'pay', 'return': 'return' };
+      raw = nodes.map(function (nd) { return { name: stageName(TXT[lang] || TXT.ko, nd.key), role: roleOf[nd.key], weight: 1, kind: 'text', status: nd.status }; });
+    }
+    var total = raw.reduce(function (a, b) { return a + (Number(b.weight) > 0 ? Number(b.weight) : 1); }, 0) || 1;
+    var fr = raw.map(function (b) { return Math.max((Number(b.weight) > 0 ? Number(b.weight) : 1) / total, 0.028); });
+    var sum = fr.reduce(function (a, b) { return a + b; }, 0);
+    var rects = (mine && mine.rects) || {};
+    var blocks = raw.slice(0, 18).map(function (b, i) {
+      var role = ROLES.indexOf(b.role) >= 0 ? b.role : 'other';
+      var mr = b.mine && rects[b.mine] ? rects[b.mine] : null;
+      return { i: i, name: str(b.name), role: role, kind: str(b.kind) || 'text', f: fr[i] / sum, taken: b.taken !== false, mine: mr, status: b.status };
+    });
+    var roleCount = {};
+    blocks.forEach(function (b) { roleCount[b.role] = (roleCount[b.role] || 0) + 1; });
+    var mv = s.my_version || {};
+    return {
+      name: str(tg.name), host: host, path: pathName, oneLine: str(m.one_line), counts: n, evidenceN: arr(r && r.evidence).length,
+      depth: ['surface', 'flow', 'code'].map(function (key) {
+        var st = arr((m.depth || {}).steps).filter(function (x) { return x && x.key === key; })[0];
+        return { key: key, state: st && /^(done|partial|skipped|blocked|failed)$/.test(st.state) ? st.state : (key === 'surface' ? 'done' : 'skipped') };
+      }),
+      blocks: blocks, synthesized: synthesized, roleCount: roleCount, nodes: nodes,
+      mine: { name: str(mv.working_name), img: mine && mine.img ? mine.img : null, has: !!str(mv.working_name), mapped: blocks.some(function (b) { return b.mine; }) }
+    };
+  }
+
+  // ---------- text helpers ----------
+  function font(ctx, px, weight, mono) { ctx.font = (weight || 300) + ' ' + px + 'px ' + (mono ? MONO : SANS); }
+  function wrap(ctx, text, maxW, maxLines) {
+    var words = str(text).split(/(\s+)/), lines = [], cur = '';
+    function push(w) {
+      if (ctx.measureText(cur + w).width <= maxW || !cur) { cur += w; return; }
+      lines.push(cur.trim()); cur = w.replace(/^\s+/, '');
+    }
+    words.forEach(function (w) {
+      if (ctx.measureText(w).width > maxW) { w.split('').forEach(function (ch) { push(ch); }); } else push(w);
+    });
+    if (cur.trim()) lines.push(cur.trim());
+    if (maxLines && lines.length > maxLines) { lines = lines.slice(0, maxLines); lines[maxLines - 1] = lines[maxLines - 1].replace(/.{0,2}$/, '') + '…'; }
+    return lines;
+  }
+  function fitText(ctx, text, px, weight, maxW, maxLines, mono) {
+    var size = px, lines;
+    for (var k = 0; k < 8; k++) {
+      font(ctx, size, weight, mono);
+      lines = wrap(ctx, text, maxW);
+      if (lines.length <= maxLines) break;
+      size *= 0.88;
+    }
+    font(ctx, size, weight, mono);
+    return { size: size, lines: wrap(ctx, text, maxW, maxLines) };
+  }
+  function spaced(ctx, text, x, y, gap) {
+    // 넓은 자간의 모노 라벨
+    var cx = x;
+    for (var i = 0; i < text.length; i++) { ctx.fillText(text[i], cx, y); cx += ctx.measureText(text[i]).width + gap; }
+    return cx - x;
+  }
+  function spacedWidth(ctx, text, gap) {
+    var w = 0;
+    for (var i = 0; i < text.length; i++) w += ctx.measureText(text[i]).width + gap;
+    return w;
+  }
+
+  // ---------- layout ----------
+  function layoutOf(W, H) {
+    var portrait = H > W * 1.12;
+    var s = portrait ? W / 1080 : Math.min(W / 1920, H / 1080);
+    var L = { W: W, H: H, portrait: portrait, s: s };
+    if (portrait) {
+      L.f = { mono: 26 * s, small: 30 * s, body: 38 * s, title: 104 * s, sub: 36 * s };
+      L.pad = 64 * s;
+      L.titleY = 262 * s;
+      L.top = 450 * s; L.bot = H - 130 * s;
+      L.flat = { x: W * 0.24, y: L.top + 44 * s, w: W * 0.52, h: L.bot - 260 * s - L.top - 44 * s };
+      L.stack = { x: W * 0.04, y: L.top, w: W * 0.47, h: L.bot - 190 * s - L.top };
+      L.labelX = W * 0.565; L.labelW = W * 0.4;
+      L.legendY = L.bot - 104 * s;
+      L.flowTop = L.top + 50 * s; L.flowBot = L.bot - 190 * s;
+      L.sumY = L.bot - 40 * s;
+      L.mineY = L.bot - 150 * s;
+      L.yaw = -0.5;
+      L.aspect = 2.0;
+    } else {
+      L.f = { mono: 22 * s, small: 24 * s, body: 30 * s, title: 100 * s, sub: 30 * s };
+      L.pad = 72 * s;
+      L.titleY = H * 0.3;
+      L.flat = { x: W * 0.43, y: H * 0.15, w: W * 0.36, h: H * 0.72 };
+      L.stack = { x: W * 0.37, y: H * 0.17, w: W * 0.32, h: H * 0.68 };
+      L.labelX = W * 0.73; L.labelW = W * 0.24;
+      L.legendY = H * 0.56;
+      L.sumY = H * 0.9;
+      L.mineY = H * 0.58;
+      L.yaw = -0.56;
+      L.aspect = 1.7;
+    }
+    return L;
+  }
+
+  // ---------- geometry: 납작한 페이지에서 층으로 ----------
+  var PITCH0 = Math.PI / 2, PITCH1 = 0.56;
+  function geoOf(model, L) {
+    var N = model.blocks.length;
+    var aspect = L.aspect;
+    var maxF = Math.max.apply(null, model.blocks.map(function (b) { return b.f; }));
+    var gap = N > 12 ? 0.13 : N > 8 ? 0.16 : 0.2;
+    var cum = 0;
+    var g = { N: N, d: [], zc: [], e: [], y: [], aspect: aspect };
+    model.blocks.forEach(function (b, i) {
+      var d = b.f * aspect;
+      g.d.push(d); g.zc.push(-aspect / 2 + cum + d / 2); cum += d;
+      g.e.push(lerp(0.5, 0.9, Math.sqrt(b.f / maxF)));
+      g.y.push((N - 1 - i) * gap - (N - 1) * gap / 2);
+    });
+    function fit(k, area, yaw) {
+      var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+      for (var i = 0; i < N; i++) corners(g, i, k, k, yaw).forEach(function (p) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); });
+      var S = Math.min(area.w / (maxX - minX), area.h / (maxY - minY));
+      return { S: S, ox: area.x + area.w / 2 - S * (minX + maxX) / 2, oy: area.y + area.h / 2 - S * (minY + maxY) / 2 };
+    }
+    g.fit0 = fit(0, L.flat, L.yaw);
+    g.fit1 = fit(1, L.stack, L.yaw);
+    return g;
+  }
+  // 층 i 의 네 모서리(단위 좌표). ki: 이 층이 얼마나 벌어졌는가, kc: 카메라가 얼마나 돌았는가.
+  function corners(g, i, ki, kc, yaw1) {
+    var pitch = lerp(PITCH0, PITCH1, kc), yaw = lerp(0, yaw1, kc);
+    var depth = lerp(g.d[i], g.e[i], ki), y = g.y[i] * ki, z = g.zc[i] * (1 - ki);
+    var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    return [[-0.5, -depth / 2], [0.5, -depth / 2], [0.5, depth / 2], [-0.5, depth / 2]].map(function (c) {
+      var x = c[0], zz = z + c[1];
+      var x1 = x * cy + zz * sy, z1 = -x * sy + zz * cy;
+      return [x1, -(y * cp - z1 * sp)];
+    });
+  }
+  function screenQuad(g, i, ki, kc, L) {
+    var S = lerp(g.fit0.S, g.fit1.S, kc), ox = lerp(g.fit0.ox, g.fit1.ox, kc), oy = lerp(g.fit0.oy, g.fit1.oy, kc);
+    return corners(g, i, ki, kc, L.yaw).map(function (p) { return [ox + p[0] * S, oy + p[1] * S]; });
+  }
+  // 사각형 안의 점 (u 왼쪽에서 오른쪽, v 위에서 아래)
+  function at(q, u, v) {
+    var ax = lerp(q[0][0], q[1][0], u), ay = lerp(q[0][1], q[1][1], u);
+    var bx = lerp(q[3][0], q[2][0], u), by = lerp(q[3][1], q[2][1], u);
+    return [lerp(ax, bx, v), lerp(ay, by, v)];
+  }
+  function pathQuad(ctx, q) { ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]); for (var i = 1; i < 4; i++) ctx.lineTo(q[i][0], q[i][1]); ctx.closePath(); }
+  function line(ctx, q, u0, v0, u1, v1) { var a = at(q, u0, v0), b = at(q, u1, v1); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); }
+  function box(ctx, q, u0, v0, u1, v1) {
+    var a = at(q, u0, v0), b = at(q, u1, v0), c = at(q, u1, v1), d = at(q, u0, v1);
+    ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.closePath();
+  }
+
+  function roleStyle(role) {
+    if (role === 'pay') return { stroke: C.gold, fill: rgba(C.gold, 0.13), w: 2.4, dash: null };
+    if (role === 'attract') return { stroke: C.ivory, fill: rgba(C.ivory, 0.05), w: 2, dash: null };
+    if (role === 'value') return { stroke: C.dim, fill: rgba(C.ivory, 0.025), w: 1.5, dash: null };
+    if (role === 'return') return { stroke: C.hi, fill: rgba(C.hi, 0.04), w: 2, dash: [7, 6] };
+    return { stroke: C.mute, fill: 'rgba(0,0,0,0)', w: 1.2, dash: null };
+  }
+
+  // 구역 종류마다 선으로만 그린 뼈대 무늬. ['b', u0, v0, u1, v1] 는 상자, ['l', ...] 은 선. 캔버스와 비교 화면이 같이 쓴다.
+  var GLYPHS = (function () {
+    var g = { media: [['b', 0.06, 0.12, 0.94, 0.88], ['l', 0.06, 0.12, 0.94, 0.88], ['l', 0.94, 0.12, 0.06, 0.88]],
+      headline: [['l', 0.08, 0.3, 0.56, 0.3], ['l', 0.08, 0.5, 0.44, 0.5], ['b', 0.08, 0.66, 0.26, 0.84]],
+      price: [['l', 0.07, 0.28, 0.46, 0.28], ['l', 0.07, 0.46, 0.38, 0.46], ['l', 0.07, 0.64, 0.42, 0.64], ['b', 0.6, 0.12, 0.93, 0.88], ['l', 0.65, 0.34, 0.8, 0.34], ['b', 0.65, 0.58, 0.88, 0.76]],
+      notice: [['b', 0.1, 0.2, 0.9, 0.8], ['l', 0.16, 0.42, 0.7, 0.42], ['l', 0.16, 0.6, 0.56, 0.6]],
+      cta: [['l', 0.32, 0.34, 0.68, 0.34], ['b', 0.4, 0.54, 0.6, 0.78]],
+      text: [['l', 0.1, 0.3, 0.84, 0.3], ['l', 0.1, 0.5, 0.72, 0.5], ['l', 0.1, 0.7, 0.5, 0.7]],
+      nav: [], numbers: [], list: [], quotes: [], faq: [], footer: [] };
+    var i;
+    for (i = 0; i < 4; i++) g.nav.push(['b', 0.3 + i * 0.105, 0.28, 0.385 + i * 0.105, 0.72]);
+    for (i = 0; i < 3; i++) g.numbers.push(['b', 0.08 + i * 0.3, 0.2, 0.22 + i * 0.3, 0.52], ['l', 0.08 + i * 0.3, 0.72, 0.3 + i * 0.3, 0.72]);
+    for (i = 0; i < 4; i++) g.list.push(['b', 0.07, 0.1 + i * 0.215, 0.2, 0.25 + i * 0.215], ['l', 0.26, 0.14 + i * 0.215, 0.9, 0.14 + i * 0.215], ['l', 0.26, 0.22 + i * 0.215, 0.7, 0.22 + i * 0.215]);
+    for (i = 0; i < 3; i++) g.quotes.push(['b', 0.07 + i * 0.3, 0.2, 0.33 + i * 0.3, 0.8], ['l', 0.11 + i * 0.3, 0.42, 0.29 + i * 0.3, 0.42]);
+    for (i = 0; i < 4; i++) g.faq.push(['l', 0.14, 0.2 + i * 0.2, 0.8, 0.2 + i * 0.2], ['l', 0.84, 0.16 + i * 0.2, 0.87, 0.22 + i * 0.2]);
+    for (i = 0; i < 4; i++) g.footer.push(['l', 0.08 + i * 0.22, 0.3, 0.2 + i * 0.22, 0.3], ['l', 0.08 + i * 0.22, 0.52, 0.17 + i * 0.22, 0.52], ['l', 0.08 + i * 0.22, 0.72, 0.19 + i * 0.22, 0.72]);
+    return g;
+  })();
+  function glyph(ctx, q, kind) {
+    ctx.beginPath();
+    (GLYPHS[kind] || GLYPHS.text).forEach(function (p) { (p[0] === 'b' ? box : line)(ctx, q, p[1], p[2], p[3], p[4]); });
+    ctx.stroke();
+  }
+
+  function drawPlate(ctx, q, b, L, opt) {
+    var st = roleStyle(b.role), s = L.s, a = opt.alpha;
+    if (a <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = a;
+    // 두께: 아래로 살짝 내린 같은 모양
+    if (opt.thick > 0.01) {
+      var dy = 9 * s * opt.thick;
+      ctx.strokeStyle = rgba(st.stroke, 0.35);
+      ctx.lineWidth = Math.max(1, s);
+      ctx.beginPath();
+      [1, 2, 3].forEach(function (k) { ctx.moveTo(q[k][0], q[k][1]); ctx.lineTo(q[k][0], q[k][1] + dy); });
+      ctx.moveTo(q[1][0], q[1][1] + dy); ctx.lineTo(q[2][0], q[2][1] + dy); ctx.lineTo(q[3][0], q[3][1] + dy);
+      ctx.stroke();
+    }
+    pathQuad(ctx, q);
+    ctx.fillStyle = rgba(C.bg, 0.86);
+    ctx.fill();
+    pathQuad(ctx, q);
+    ctx.fillStyle = opt.hot ? rgba(st.stroke, 0.24) : st.fill;
+    ctx.fill();
+    ctx.lineWidth = Math.max(1, st.w * s * (opt.hot ? 1.4 : 1));
+    ctx.strokeStyle = st.stroke;
+    if (st.dash) ctx.setLineDash(st.dash.map(function (v) { return v * s; }));
+    pathQuad(ctx, q);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = a * (opt.glyph == null ? 0.6 : opt.glyph);
+    ctx.lineWidth = Math.max(1, 1.2 * s);
+    ctx.strokeStyle = b.role === 'pay' ? C.hi : C.dim;
+    glyph(ctx, q, b.kind);
+    ctx.restore();
+  }
+
+  // ---------- frame chrome ----------
+  function backdrop(ctx, L) {
+    var W = L.W, H = L.H, s = L.s;
+    ctx.fillStyle = C.bg;
+    ctx.fillRect(0, 0, W, H);
+    // 흐린 격자
+    ctx.strokeStyle = rgba(C.gold, 0.045);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    var step = 120 * s, x, y;
+    for (x = (W % step) / 2; x < W; x += step) { ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, H); }
+    for (y = (H % step) / 2; y < H; y += step) { ctx.moveTo(0, Math.round(y) + 0.5); ctx.lineTo(W, Math.round(y) + 0.5); }
+    ctx.stroke();
+    var v = ctx.createRadialGradient(W / 2, H * 0.46, Math.min(W, H) * 0.2, W / 2, H * 0.5, Math.max(W, H) * 0.75);
+    v.addColorStop(0, 'rgba(7,8,10,0)'); v.addColorStop(1, 'rgba(7,8,10,0.92)');
+    ctx.fillStyle = v;
+    ctx.fillRect(0, 0, W, H);
+  }
+  function chrome(ctx, L, t, sceneNo) {
+    var W = L.W, H = L.H, s = L.s;
+    var pad = L.pad, top = L.portrait ? 84 * s : 66 * s;
+    ctx.globalAlpha = 1;
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = C.gold;
+    ctx.fillRect(pad, top - 9 * s, 3 * s, 18 * s);
+    font(ctx, L.f.mono, 400, true);
+    ctx.fillStyle = C.ivory;
+    ctx.textAlign = 'left';
+    spaced(ctx, 'REVERSE BUSINESS', pad + 16 * s, top, 4.5 * s);
+    if (sceneNo) {
+      var label = '0' + sceneNo + ' / 04';
+      font(ctx, L.f.mono, 400, true);
+      var lw = spacedWidth(ctx, label, 3 * s);
+      ctx.fillStyle = C.gold;
+      spaced(ctx, label, W - pad - lw, top, 3 * s);
+      // 네 칸 진행 눈금
+      var bw = 34 * s, gx = W - pad - lw - 26 * s - (bw + 6 * s) * 4;
+      for (var i = 0; i < 4; i++) {
+        ctx.fillStyle = i < sceneNo ? C.gold : rgba(C.ivory, 0.18);
+        ctx.fillRect(gx + i * (bw + 6 * s), top - 1.5 * s, bw, 3 * s);
+      }
+    }
+    // 구석 표기
+    font(ctx, L.f.mono * 0.86, 400, true);
+    var mark = 'reversebusiness · CONNECT AI LAB';
+    ctx.fillStyle = rgba(C.ivory, 0.62);
+    var mw = spacedWidth(ctx, mark, 2 * s);
+    spaced(ctx, mark, L.portrait ? (W - mw) / 2 : W - pad - mw, H - (L.portrait ? 62 * s : 44 * s), 2 * s);
+    // 아래 진행 선
+    ctx.fillStyle = rgba(C.ivory, 0.1);
+    ctx.fillRect(0, H - 3 * s, W, 3 * s);
+    ctx.fillStyle = C.gold;
+    ctx.fillRect(0, H - 3 * s, W * clamp(t / DUR, 0, 1), 3 * s);
+  }
+
+  function sceneTitle(ctx, L, T, title, sub, k, alphaOut) {
+    var s = L.s, a = easeOut(seg(k, 0, 0.12)) * (alphaOut == null ? 1 : alphaOut);
+    if (a <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    var x = L.pad, y = L.titleY + (1 - a) * 18 * s;
+    font(ctx, L.f.title, 200);
+    ctx.fillStyle = C.ivory;
+    ctx.fillText(title, x - 4 * s, y);
+    ctx.fillStyle = C.gold;
+    ctx.fillRect(x, y + 26 * s, 64 * s * a, 2 * s);
+    var maxW = L.portrait ? L.W - L.pad * 2 : L.W * 0.26;
+    font(ctx, L.f.sub, 300);
+    ctx.fillStyle = C.dim;
+    wrap(ctx, sub, maxW, 3).forEach(function (ln, i) { ctx.fillText(ln, x, y + 26 * s + L.f.sub * 1.5 * (i + 1) + 8 * s); });
+    ctx.restore();
+  }
+
+  // ---------- scenes ----------
+  function sceneIntro(ctx, L, M, T, k) {
+    var W = L.W, H = L.H, s = L.s;
+    var a = easeOut(seg(k, 0, 0.18)) * (1 - seg(k, 0.86, 1));
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    var cy = H * (L.portrait ? 0.42 : 0.46);
+    font(ctx, L.f.mono, 400, true);
+    ctx.fillStyle = C.gold;
+    var tag = T.tagline;
+    var ft = fitText(ctx, M.name || M.host || 'reversebusiness', (L.portrait ? 92 : 104) * s, 200, W - L.pad * 2.4, L.portrait ? 3 : 2);
+    font(ctx, L.f.mono, 400, true);
+    ctx.fillText(tag, W / 2, cy - ft.lines.length * ft.size * 0.58 - 56 * s);
+    font(ctx, ft.size, 200);
+    ctx.fillStyle = C.ivory;
+    ft.lines.forEach(function (ln, i) { ctx.fillText(ln, W / 2, cy + (i - (ft.lines.length - 1) / 2) * ft.size * 1.16); });
+    var by = cy + ft.lines.length * ft.size * 0.62 + 64 * s;
+    ctx.fillStyle = C.gold;
+    var hw = 220 * s * easeOut(seg(k, 0.1, 0.5));
+    ctx.fillRect(W / 2 - hw, by - 44 * s, hw * 2, 1.5 * s);
+    // 입력되는 명령
+    var cmd = 'rebiz ' + (M.host ? M.host + M.path : '<url>');
+    var shown = cmd.slice(0, Math.round(cmd.length * seg(k, 0.2, 0.62)));
+    font(ctx, L.f.body * 0.92, 400, true);
+    var full = ctx.measureText(cmd).width;
+    if (full > W - L.pad * 2) font(ctx, L.f.body * 0.92 * (W - L.pad * 2) / full, 400, true);
+    full = ctx.measureText(cmd).width;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = C.dim;
+    ctx.fillText('$', W / 2 - full / 2 - 34 * s, by + 14 * s);
+    ctx.fillStyle = C.ivory;
+    ctx.fillText(shown, W / 2 - full / 2, by + 14 * s);
+    if (Math.floor(k * 14) % 2 === 0) { ctx.fillStyle = C.gold; ctx.fillRect(W / 2 - full / 2 + ctx.measureText(shown).width + 5 * s, by - 14 * s, 12 * s, 32 * s); }
+    ctx.restore();
+  }
+
+  function drawStack(ctx, L, M, G, o) {
+    // 아래 층부터 그린다 (위 층이 앞에 온다)
+    for (var i = G.N - 1; i >= 0; i--) {
+      var b = M.blocks[i];
+      var ki = o.ki(i);
+      var q = screenQuad(G, i, ki, o.kc, L);
+      drawPlate(ctx, q, b, L, { alpha: o.alpha(i, b), thick: ki, hot: o.hot ? o.hot(b) : false, glyph: o.glyph ? o.glyph(i) : null });
+    }
+  }
+
+  // 읽은 깊이: 겉, 흐름, 속. 읽은 단계는 금색 선이 차오르고, 못 읽은 단계는 점선으로 남는다.
+  function sceneDepth(ctx, L, M, T, k) {
+    var W = L.W, H = L.H, s = L.s;
+    sceneTitle(ctx, L, T, T.s0, T.s0sub, k);
+    var x0 = L.portrait ? L.pad : W * 0.42, w = L.portrait ? W - L.pad * 2 : W * 0.5;
+    var y0 = L.portrait ? L.top + 60 * s : H * 0.26, rowH = L.portrait ? 250 * s : H * 0.19;
+    M.depth.forEach(function (d, i) {
+      var a = easeOut(seg(k, 0.12 + i * 0.16, 0.26 + i * 0.16));
+      if (a <= 0.01) return;
+      var y = y0 + i * rowH, read = d.state === 'done' || d.state === 'partial';
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      font(ctx, L.f.mono, 400, true);
+      ctx.fillStyle = read ? C.gold : C.mute;
+      ctx.fillText('0' + (i + 1), x0, y);
+      font(ctx, L.f.body * 1.5, 200);
+      ctx.fillStyle = read ? C.ivory : C.dim;
+      ctx.fillText(T['d_' + d.key], x0 + 56 * s, y + 4 * s);
+      var nw = ctx.measureText(T['d_' + d.key]).width;
+      font(ctx, L.f.small, 300);
+      ctx.fillStyle = C.dim;
+      ctx.fillText(T['d_' + d.key + '_s'], x0 + 56 * s, y + L.f.small * 1.7 + 6 * s);
+      // 상태 표
+      var tag = T['ds_' + d.state];
+      font(ctx, L.f.mono * 0.82, 400, true);
+      var tw = ctx.measureText(tag).width + 18 * s, th = L.f.mono * 1.4, tx = Math.min(x0 + 56 * s + nw + 24 * s, x0 + w - tw), ty = y - th * 0.82;
+      if (d.state === 'done') { ctx.fillStyle = C.gold; ctx.fillRect(tx, ty, tw, th); ctx.fillStyle = C.bg; }
+      else if (d.state === 'partial') { ctx.strokeStyle = C.gold; ctx.lineWidth = Math.max(1, 1.4 * s); ctx.strokeRect(tx, ty, tw, th); ctx.fillStyle = C.hi; }
+      else { ctx.setLineDash([4 * s, 4 * s]); ctx.strokeStyle = C.mute; ctx.lineWidth = Math.max(1, 1.2 * s); ctx.strokeRect(tx, ty, tw, th); ctx.setLineDash([]); ctx.fillStyle = C.dim; }
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tag, tx + 9 * s, ty + th / 2 + s);
+      // 깊이 선
+      var ly = y + L.f.small * 1.7 + 34 * s, fill = easeOut(seg(k, 0.2 + i * 0.16, 0.5 + i * 0.16));
+      ctx.fillStyle = rgba(C.ivory, 0.1);
+      ctx.fillRect(x0, ly, w, 2 * s);
+      if (read) { ctx.fillStyle = C.gold; ctx.fillRect(x0, ly - s, w * fill * (d.state === 'partial' ? 0.6 : 1), 4 * s); }
+      else { ctx.strokeStyle = C.mute; ctx.lineWidth = Math.max(1, 1.5 * s); ctx.setLineDash([8 * s, 8 * s]); ctx.beginPath(); ctx.moveTo(x0, ly + s); ctx.lineTo(x0 + w * fill, ly + s); ctx.stroke(); ctx.setLineDash([]); }
+      ctx.restore();
+    });
+  }
+
+  function sceneRead(ctx, L, M, G, T, k) {
+    var s = L.s, N = G.N;
+    sceneTitle(ctx, L, T, T.s1, T.s1sub, k);
+    var scan = seg(k, 0.1, 0.78);
+    var top = screenQuad(G, 0, 0, 0, L), bot = screenQuad(G, N - 1, 0, 0, L);
+    var y0 = top[0][1], y1 = bot[3][1], xl = top[0][0], xr = top[1][0];
+    var sy = lerp(y0, y1, scan);
+    drawStack(ctx, L, M, G, {
+      kc: 0, ki: function () { return 0; },
+      alpha: function (i) { var q = screenQuad(G, i, 0, 0, L); return clamp((sy - q[0][1]) / (40 * s), 0, 1); },
+      glyph: function (i) { var q = screenQuad(G, i, 0, 0, L); return 0.6 * clamp((sy - q[0][1] - 20 * s) / (60 * s), 0, 1); }
+    });
+    // 구역 번호
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    font(ctx, L.f.mono * 0.82, 400, true);
+    var seen = 0;
+    for (var i = 0; i < N; i++) {
+      var q = screenQuad(G, i, 0, 0, L);
+      if (sy < q[0][1]) continue;
+      seen += 1;
+      var hh = q[3][1] - q[0][1];
+      if (hh < L.f.mono * 0.9 && i % 2) continue;
+      ctx.fillStyle = rgba(C.ivory, 0.55);
+      ctx.fillText((i < 9 ? '0' : '') + (i + 1), xl - 14 * s, (q[0][1] + q[3][1]) / 2);
+    }
+    if (scan > 0 && scan < 1) {
+      var grad = ctx.createLinearGradient(0, sy - 70 * s, 0, sy);
+      grad.addColorStop(0, rgba(C.gold, 0)); grad.addColorStop(1, rgba(C.gold, 0.22));
+      ctx.fillStyle = grad;
+      ctx.fillRect(xl - 8 * s, sy - 70 * s, xr - xl + 16 * s, 70 * s);
+      ctx.fillStyle = C.hi;
+      ctx.fillRect(xl - 26 * s, sy - s, xr - xl + 52 * s, 2 * s);
+    }
+    ctx.textAlign = 'left';
+    font(ctx, L.f.mono, 400, true);
+    ctx.fillStyle = C.gold;
+    var label = T.blocks + ' ' + (seen < 10 ? '0' : '') + seen + ' / ' + (N < 10 ? '0' : '') + N;
+    ctx.fillText(label, xl, y0 - 26 * s);
+    if (M.synthesized) { ctx.fillStyle = C.mute; ctx.fillText('?', xr - 10 * s, y0 - 26 * s); }
+  }
+
+  function legend(ctx, L, M, T, k) {
+    var s = L.s, items = ROLES, x, y, i;
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    for (i = 0; i < items.length; i++) {
+      var a = easeOut(seg(k, 0.36 + i * 0.1, 0.44 + i * 0.1));
+      if (a <= 0.01) continue;
+      var role = items[i], n = M.roleCount[role] || 0, st = roleStyle(role);
+      if (L.portrait) { x = L.pad + (i % 2) * (L.W - L.pad * 2) / 2; y = L.legendY + Math.floor(i / 2) * 62 * s; }
+      else { x = L.pad; y = L.legendY + i * 58 * s; }
+      ctx.save();
+      ctx.globalAlpha = a * (n ? 1 : 0.6);
+      var sw = 26 * s;
+      ctx.lineWidth = Math.max(1, st.w * s);
+      ctx.strokeStyle = n ? st.stroke : C.mute;
+      ctx.fillStyle = n ? (role === 'pay' ? rgba(C.gold, 0.35) : st.fill) : 'rgba(0,0,0,0)';
+      if (st.dash || !n) ctx.setLineDash([5 * s, 4 * s]);
+      ctx.beginPath(); ctx.rect(x, y - sw / 2, sw, sw); ctx.fill(); ctx.stroke();
+      ctx.setLineDash([]);
+      font(ctx, L.f.body * 0.9, 300);
+      ctx.fillStyle = n ? C.ivory : C.dim;
+      ctx.fillText(T[role], x + sw + 16 * s, y);
+      var tw = ctx.measureText(T[role]).width;
+      font(ctx, L.f.mono, 400, true);
+      ctx.fillStyle = n ? C.gold : C.mute;
+      ctx.fillText(n ? String(n) : T.unknown, x + sw + 16 * s + tw + 14 * s, y + s);
+      ctx.restore();
+    }
+  }
+
+  function sceneSplit(ctx, L, M, G, T, k, fade) {
+    var s = L.s, N = G.N;
+    sceneTitle(ctx, L, T, T.s2, T.s2sub, k, fade);
+    var kc = ease(seg(k, 0.04, 0.34));
+    var active = null;
+    for (var r = 0; r < ROLES.length; r++) if (k >= 0.36 + r * 0.1 && k < 0.46 + r * 0.1) active = ROLES[r];
+    drawStack(ctx, L, M, G, {
+      kc: kc,
+      ki: function (i) { return ease(seg(k, 0.04 + (N - 1 - i) * 0.012, 0.3 + (N - 1 - i) * 0.012)); },
+      alpha: function (i, b) { return fade * (active && b.role !== active ? 0.4 : 1); },
+      hot: function (b) { return active && b.role === active; }
+    });
+    ctx.save();
+    ctx.globalAlpha = fade;
+    legend(ctx, L, M, T, k);
+    // 이름표
+    var la = easeOut(seg(k, 0.3, 0.42));
+    if (la > 0.01) {
+      var q0 = screenQuad(G, 0, 1, 1, L), qn = screenQuad(G, N - 1, 1, 1, L);
+      var yTop = Math.min(q0[1][1], q0[0][1]) - 6 * s, yBot = Math.max(qn[2][1], qn[1][1]) + 6 * s;
+      var rowH = (yBot - yTop) / Math.max(1, N - 1);
+      var fs = Math.min(L.f.body * 0.84, rowH * 0.78);
+      for (var i = 0; i < N; i++) {
+        var b = M.blocks[i], q = screenQuad(G, i, 1, 1, L);
+        var ax = Math.max(q[1][0], q[2][0]), ay = (q[1][1] + q[2][1]) / 2;
+        var ly = N === 1 ? ay : yTop + rowH * i, lx = L.labelX;
+        var dim = active && b.role !== active;
+        var st = roleStyle(b.role);
+        ctx.globalAlpha = fade * la * (dim ? 0.3 : 1);
+        ctx.strokeStyle = rgba(st.stroke, 0.55);
+        ctx.lineWidth = Math.max(1, s);
+        ctx.beginPath(); ctx.moveTo(ax + 6 * s, ay); ctx.lineTo(lx - 34 * s, ay); ctx.lineTo(lx - 14 * s, ly); ctx.lineTo(lx - 6 * s, ly); ctx.stroke();
+        ctx.fillStyle = st.stroke;
+        ctx.beginPath(); ctx.arc(ax + 6 * s, ay, 3 * s, 0, 6.3); ctx.fill();
+        ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+        font(ctx, fs * 0.74, 400, true);
+        ctx.fillStyle = st.stroke;
+        var no = (i < 9 ? '0' : '') + (i + 1);
+        ctx.fillText(no, lx, ly + s);
+        var nw = ctx.measureText(no).width + 12 * s;
+        font(ctx, fs, 300);
+        ctx.fillStyle = C.ivory;
+        var name = b.name, maxW = L.labelW - nw;
+        while (name.length > 3 && ctx.measureText(name).width > maxW) name = name.slice(0, -2) + '…';
+        ctx.fillText(name, lx + nw, ly);
+      }
+    }
+    ctx.restore();
+  }
+
+  function flowPoints(L) {
+    var pts = [], i;
+    if (L.portrait) for (i = 0; i < 5; i++) pts.push([L.W * 0.17, lerp(L.flowTop, L.flowBot, i / 4)]);
+    else for (i = 0; i < 5; i++) pts.push([L.W * (0.12 + i * 0.19), L.H * (0.6 + (i % 2 ? 0.04 : -0.04))]);
+    return pts;
+  }
+  function sceneFlow(ctx, L, M, T, k, time) {
+    var s = L.s, pts = flowPoints(L), i;
+    sceneTitle(ctx, L, T, T.s3, T.s3sub, k);
+    var drawn = seg(k, 0.08, 0.6) * 4; // 그려진 구간 수
+    // 길
+    for (i = 0; i < 4; i++) {
+      var p = clamp(drawn - i, 0, 1);
+      if (p <= 0) break;
+      var a = pts[i], b = pts[i + 1];
+      var known = M.nodes[i].status !== 'unknown' && M.nodes[i + 1].status !== 'unknown';
+      ctx.strokeStyle = known ? rgba(C.gold, 0.6) : rgba(C.mute, 0.6);
+      ctx.lineWidth = Math.max(1, (known ? 2 : 1.4) * s);
+      if (!known) ctx.setLineDash([8 * s, 8 * s]);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(lerp(a[0], b[0], p), lerp(a[1], b[1], p)); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    // 흐르는 점
+    var dots = 16;
+    for (i = 0; i < dots; i++) {
+      var u = ((time * 0.11 + i / dots) % 1) * 4;
+      if (u > drawn) continue;
+      var si = Math.min(3, Math.floor(u)), f = u - si;
+      var pa = pts[si], pb = pts[si + 1];
+      var kn = M.nodes[si].status !== 'unknown' && M.nodes[si + 1].status !== 'unknown';
+      ctx.fillStyle = kn ? C.hi : rgba(C.dim, 0.5);
+      ctx.shadowColor = C.gold; ctx.shadowBlur = kn ? 14 * s : 0;
+      ctx.beginPath(); ctx.arc(lerp(pa[0], pb[0], f), lerp(pa[1], pb[1], f), (kn ? 5 : 3.2) * s, 0, 6.3); ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+    // 마디
+    for (i = 0; i < 5; i++) {
+      var na = easeOut(seg(k, 0.06 + i * 0.13, 0.16 + i * 0.13));
+      if (na <= 0.01) continue;
+      var nd = M.nodes[i], pt = pts[i], R = (L.portrait ? 30 : 28) * s;
+      ctx.save();
+      ctx.globalAlpha = na;
+      ctx.beginPath(); ctx.arc(pt[0], pt[1], R, 0, 6.3);
+      ctx.fillStyle = C.bg; ctx.fill();
+      if (nd.status === 'observed') { ctx.strokeStyle = C.ivory; ctx.lineWidth = 2.4 * s; ctx.stroke(); ctx.beginPath(); ctx.arc(pt[0], pt[1], R * 0.42, 0, 6.3); ctx.fillStyle = C.ivory; ctx.fill(); }
+      else if (nd.status === 'inferred') { ctx.strokeStyle = C.gold; ctx.lineWidth = 2.4 * s; ctx.stroke(); ctx.beginPath(); ctx.arc(pt[0], pt[1], R * 0.42, 0, 6.3); ctx.strokeStyle = C.gold; ctx.lineWidth = 2 * s; ctx.stroke(); }
+      else { ctx.setLineDash([6 * s, 6 * s]); ctx.strokeStyle = C.mute; ctx.lineWidth = 2 * s; ctx.stroke(); ctx.setLineDash([]); font(ctx, R * 0.9, 400, true); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.mute; ctx.fillText('?', pt[0], pt[1] + s); }
+      // 글자
+      var tx, ty, align;
+      if (L.portrait) { tx = pt[0] + R + 30 * s; ty = pt[1] - 14 * s; align = 'left'; }
+      else { tx = pt[0]; ty = pt[1] + R + (i % 2 ? 54 : 54) * s; align = 'center'; }
+      ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
+      font(ctx, L.f.mono * 0.86, 400, true);
+      ctx.fillStyle = C.gold;
+      if (L.portrait) ctx.fillText('0' + (i + 1), tx, ty - L.f.body * 1.05);
+      else ctx.fillText('0' + (i + 1), tx, pt[1] - R - 22 * s);
+      font(ctx, L.f.body * 1.22, 300);
+      ctx.fillStyle = nd.status === 'unknown' ? C.dim : C.ivory;
+      ctx.fillText(stageName(T, nd.key), tx, ty + 6 * s);
+      var lw = ctx.measureText(stageName(T, nd.key)).width;
+      // 상태 표
+      var tag = T[nd.status], evs = nd.ev.slice(0, 3).join(' ');
+      font(ctx, L.f.mono * 0.82, 400, true);
+      var tw = ctx.measureText(tag).width + 16 * s, th = L.f.mono * 1.36;
+      var bx = L.portrait ? tx + lw + 18 * s : tx - (tw + (evs ? ctx.measureText(evs).width + 12 * s : 0)) / 2;
+      var byy = L.portrait ? ty + 6 * s - th * 0.86 : ty + 22 * s;
+      if (nd.status === 'observed') { ctx.fillStyle = C.ivory; ctx.fillRect(bx, byy, tw, th); ctx.fillStyle = C.bg; }
+      else if (nd.status === 'inferred') { ctx.strokeStyle = C.gold; ctx.lineWidth = Math.max(1, 1.4 * s); ctx.strokeRect(bx, byy, tw, th); ctx.fillStyle = C.hi; }
+      else { ctx.setLineDash([4 * s, 4 * s]); ctx.strokeStyle = C.mute; ctx.lineWidth = Math.max(1, 1.2 * s); ctx.strokeRect(bx, byy, tw, th); ctx.setLineDash([]); ctx.fillStyle = C.dim; }
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(tag, bx + 8 * s, byy + th / 2 + s);
+      if (evs) { ctx.fillStyle = C.dim; ctx.fillText(evs, bx + tw + 12 * s, byy + th / 2 + s); }
+      if (nd.text) {
+        // 리포트에 내 말로 적은 문장의 앞부분
+        var fsz = L.f.small * (L.portrait ? 0.9 : 0.74);
+        font(ctx, fsz, 300);
+        ctx.fillStyle = rgba(C.dim, 0.9);
+        ctx.textBaseline = 'alphabetic';
+        ctx.textAlign = L.portrait ? 'left' : 'center';
+        var lines = wrap(ctx, nd.text, L.portrait ? L.W - tx - L.pad : L.W * 0.165, L.portrait ? 2 : 3);
+        var y0 = L.portrait ? ty + 6 * s + fsz * 1.75 : byy + th + fsz * 1.7;
+        lines.forEach(function (ln, j) { ctx.fillText(ln, tx, y0 + j * fsz * 1.45); });
+      }
+      ctx.restore();
+    }
+    // 합계
+    var ca = easeOut(seg(k, 0.66, 0.78));
+    if (ca > 0.01) {
+      var c = { observed: 0, inferred: 0, unknown: 0 };
+      M.nodes.forEach(function (nd) { c[nd.status] += 1; });
+      var text = T.observed + ' ' + c.observed + '   ·   ' + T.inferred + ' ' + c.inferred + '   ·   ' + T.unknown + ' ' + c.unknown;
+      ctx.save(); ctx.globalAlpha = ca;
+      font(ctx, L.f.body, 300);
+      ctx.textAlign = L.portrait ? 'left' : 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = C.dim;
+      ctx.fillText(text, L.portrait ? L.pad : L.W / 2, L.sumY);
+      ctx.restore();
+    }
+  }
+
+  function sceneMine(ctx, L, M, G, T, k) {
+    var s = L.s, N = G.N, i;
+    sceneTitle(ctx, L, T, T.s4, T.s4sub, k);
+    var top = screenQuad(G, 0, 0, 0, L), bot = screenQuad(G, N - 1, 0, 0, L);
+    var x0 = top[0][0], x1 = top[1][0], y0 = top[0][1], y1 = bot[3][1], pw = x1 - x0, ph = y1 - y0;
+    var img = M.mine.img, hasImg = !!(img && img.width && M.mine.mapped);
+    var morph = hasImg ? ease(seg(k, 0.12, 0.42)) : 0;
+    var imgH = hasImg ? pw * img.height / img.width : ph;
+    var appear = easeOut(seg(k, 0, 0.1));
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x0 - 40 * s, y0 - 4 * s, pw + 80 * s, ph + 8 * s); ctx.clip();
+    for (i = 0; i < N; i++) {
+      var b = M.blocks[i], q = screenQuad(G, i, 0, 0, L);
+      var ay0 = q[0][1], ay1 = q[3][1], by0 = ay0, by1 = ay1;
+      var gone = hasImg && !b.mine;
+      if (hasImg && b.mine) { by0 = y0 + b.mine[0] * imgH; by1 = y0 + b.mine[1] * imgH; }
+      var cy0 = lerp(ay0, by0, morph), cy1 = lerp(ay1, by1, morph);
+      var quad = [[x0, cy0], [x1, cy0], [x1, cy1], [x0, cy1]];
+      var reveal = hasImg && b.mine ? easeOut(seg(k, 0.4 + i * 0.03, 0.56 + i * 0.03)) : 0;
+      var alpha = appear * (gone ? 1 - seg(k, 0.1, 0.32) : 1);
+      if (!M.mine.has) alpha *= 0.55 + 0.25 * Math.sin(k * 20 + i);
+      if (reveal > 0.01 && cy1 > y0 && cy0 < y1) {
+        ctx.save();
+        ctx.globalAlpha = reveal;
+        ctx.beginPath(); ctx.rect(x0, cy0, pw, (cy1 - cy0) * reveal); ctx.clip();
+        ctx.drawImage(img, 0, b.mine[0] * img.height, img.width, (b.mine[1] - b.mine[0]) * img.height, x0, cy0, pw, cy1 - cy0);
+        ctx.restore();
+      }
+      drawPlate(ctx, quad, b, L, { alpha: alpha * (1 - reveal * 0.9), thick: 0, hot: !hasImg && M.mine.has && k > 0.3 + i * 0.03 && k < 0.42 + i * 0.03, glyph: 0.6 * (1 - reveal) });
+      if (gone && alpha > 0.05) {
+        ctx.save(); ctx.globalAlpha = alpha;
+        font(ctx, L.f.mono * 0.8, 400, true); ctx.fillStyle = C.mute; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(T.not_taken, (x0 + x1) / 2, (cy0 + cy1) / 2);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+    // 아래로 이어진다는 표시
+    if (hasImg && imgH > ph) {
+      var fa = seg(k, 0.4, 0.6);
+      var g2 = ctx.createLinearGradient(0, y1 - 90 * s, 0, y1 + 6 * s);
+      g2.addColorStop(0, 'rgba(7,8,10,0)'); g2.addColorStop(1, 'rgba(7,8,10,' + fa + ')');
+      ctx.fillStyle = g2; ctx.fillRect(x0 - 4 * s, y1 - 90 * s, pw + 8 * s, 100 * s);
+    }
+    ctx.strokeStyle = rgba(C.gold, 0.5 * appear); ctx.lineWidth = Math.max(1, s);
+    ctx.strokeRect(x0 - 8 * s, y0 - 8 * s, pw + 16 * s, ph + 16 * s);
+    // 옆 글자
+    var tx = L.pad, ty = L.mineY;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    if (!M.mine.has) {
+      var na = easeOut(seg(k, 0.2, 0.34));
+      ctx.save(); ctx.globalAlpha = na;
+      font(ctx, L.f.body * 1.05, 300); ctx.fillStyle = C.ivory; ctx.fillText(T.no_mine, tx, ty);
+      font(ctx, L.f.small, 300); ctx.fillStyle = C.dim;
+      wrap(ctx, T.no_mine2, L.portrait ? L.W - L.pad * 2 : L.W * 0.26, 2).forEach(function (ln, j) { ctx.fillText(ln, tx, ty + L.f.small * 1.5 * (j + 1) + 6 * s); });
+      ctx.restore();
+      return;
+    }
+    var a1 = easeOut(seg(k, 0.16, 0.3));
+    ctx.save(); ctx.globalAlpha = a1;
+    font(ctx, L.f.mono * 0.86, 400, true); ctx.fillStyle = C.gold;
+    spaced(ctx, 'MY VERSION', tx, ty - L.f.body * 1.5, 3 * s);
+    var nm = fitText(ctx, M.mine.name, L.f.body * 1.15, 300, L.portrait ? L.W * 0.5 : L.W * 0.26, 2);
+    ctx.fillStyle = C.ivory;
+    nm.lines.forEach(function (ln, j) { ctx.fillText(ln, tx, ty + j * nm.size * 1.3); });
+    ctx.restore();
+    // 새로 만든 것
+    var bx = L.portrait ? L.W * 0.58 : tx, byy = L.portrait ? ty - L.f.body * 1.5 : ty + nm.lines.length * nm.size * 1.3 + 46 * s;
+    var la = easeOut(seg(k, 0.46, 0.56));
+    ctx.save(); ctx.globalAlpha = la;
+    font(ctx, L.f.mono * 0.86, 400, true); ctx.fillStyle = C.mute;
+    ctx.fillText(T.fresh_t, bx, byy);
+    ctx.restore();
+    var cx = bx, cyy = byy + 22 * s;
+    T.fresh.forEach(function (w, j) {
+      var ca = easeOut(seg(k, 0.52 + j * 0.07, 0.6 + j * 0.07));
+      if (ca <= 0.01) return;
+      font(ctx, L.f.small, 300);
+      var cw = ctx.measureText(w).width + 28 * s, ch = L.f.small * 1.7;
+      if (cx + cw > (L.portrait ? L.W - L.pad : L.W * 0.3) && cx > bx) { cx = bx; cyy += ch + 10 * s; }
+      ctx.save(); ctx.globalAlpha = ca;
+      ctx.strokeStyle = C.gold; ctx.lineWidth = Math.max(1, 1.3 * s);
+      ctx.strokeRect(cx, cyy, cw, ch);
+      ctx.fillStyle = C.hi; ctx.textBaseline = 'middle';
+      ctx.fillText(w, cx + 14 * s, cyy + ch / 2 + s);
+      ctx.restore();
+      cx += cw + 10 * s;
+    });
+    if (!hasImg) {
+      ctx.save(); ctx.globalAlpha = la;
+      font(ctx, L.f.mono * 0.8, 400, true); ctx.fillStyle = C.mute; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(T.spec_only, x0, y0 - 22 * s);
+      ctx.restore();
+    }
+  }
+
+  function sceneEnd(ctx, L, M, T, k) {
+    var W = L.W, H = L.H, s = L.s;
+    var a = easeOut(seg(k, 0, 0.2));
+    ctx.save(); ctx.globalAlpha = a;
+    var keys = ['observed', 'inferred', 'unknown'], cols = [C.ivory, C.hi, C.mute];
+    var cy = H * (L.portrait ? 0.36 : 0.38), gapX = (L.portrait ? 270 : 300) * s;
+    keys.forEach(function (key, i) {
+      var x = W / 2 + (i - 1) * gapX;
+      var val = Math.round(M.counts[key] * easeOut(seg(k, 0.05, 0.5)));
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      font(ctx, (L.portrait ? 150 : 150) * s, 300, true);
+      ctx.fillStyle = cols[i];
+      ctx.fillText(String(val), x, cy);
+      font(ctx, L.f.body, 300);
+      ctx.fillStyle = C.dim;
+      ctx.fillText(T[key], x, cy + 58 * s);
+    });
+    // 비율 막대
+    var total = M.counts.observed + M.counts.inferred + M.counts.unknown || 1;
+    var bw = Math.min(W - L.pad * 2, 900 * s), bx = (W - bw) / 2, by = cy + 112 * s, x = bx;
+    keys.forEach(function (key, i) {
+      var w = bw * M.counts[key] / total * easeOut(seg(k, 0.1, 0.55));
+      if (key === 'unknown') { ctx.fillStyle = C.mute; for (var dx = 0; dx < w; dx += 10 * s) ctx.fillRect(x + dx, by, 5 * s, 6 * s); }
+      else { ctx.fillStyle = i === 0 ? C.ivory : C.gold; ctx.fillRect(x, by, Math.max(0, w - 4 * s), 6 * s); }
+      x += w;
+    });
+    font(ctx, L.f.sub, 300); ctx.fillStyle = C.dim; ctx.textAlign = 'center';
+    ctx.fillText(T.end1 + (M.counts.code ? '  ·  ' + T.code + ' ' + M.counts.code : ''), W / 2, by + 74 * s);
+    // 이름
+    var wy = H * (L.portrait ? 0.66 : 0.76);
+    var wa = easeOut(seg(k, 0.3, 0.55));
+    ctx.globalAlpha = a * wa;
+    font(ctx, (L.portrait ? 96 : 84) * s, 200);
+    ctx.fillStyle = C.ivory;
+    ctx.fillText('reversebusiness', W / 2, wy);
+    ctx.fillStyle = C.gold;
+    ctx.fillRect(W / 2 - 120 * s * wa, wy + 30 * s, 240 * s * wa, 2 * s);
+    font(ctx, L.f.mono, 400, true);
+    ctx.fillStyle = C.ivory;
+    var line1 = 'CONNECT AI LAB';
+    var lw = spacedWidth(ctx, line1, 5 * s);
+    ctx.textAlign = 'left';
+    spaced(ctx, line1, W / 2 - lw / 2, wy + 84 * s, 5 * s);
+    ctx.textAlign = 'center';
+    font(ctx, L.f.small, 300); ctx.fillStyle = C.dim;
+    ctx.fillText(T.motto, W / 2, wy + 136 * s);
+    font(ctx, L.f.mono * 0.9, 400, true); ctx.fillStyle = C.hi;
+    var cmd = 'npx github:wonseokjung/reversebusiness';
+    if (ctx.measureText(cmd).width > W - L.pad * 2) font(ctx, L.f.mono * 0.9 * (W - L.pad * 2) / ctx.measureText(cmd).width, 400, true);
+    ctx.fillText(cmd, W / 2, wy + (L.portrait ? 230 : 196) * s);
+    ctx.restore();
+  }
+
+  // ---------- one frame ----------
+  var cache = { key: '', L: null, G: null };
+  function draw(ctx, W, H, t, M, lang) {
+    var T = TXT[lang] || TXT.ko;
+    var key = W + 'x' + H + ':' + M.blocks.length + ':' + M.blocks.map(function (b) { return b.f.toFixed(3); }).join(',');
+    if (cache.key !== key) { cache.L = layoutOf(W, H); cache.G = geoOf(M, cache.L); cache.key = key; }
+    var L = cache.L, G = cache.G;
+    t = clamp(t, 0, DUR);
+    var no = t < SC.depth[0] ? 0 : t < SC.split[0] ? 1 : t < SC.flow[0] ? 2 : t < SC.mine[0] ? 3 : t < SC.end[0] ? 4 : 0;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    backdrop(ctx, L);
+    var out = 0; // 장면 끝에서 어두워지는 정도
+    if (t < SC.title[1]) sceneIntro(ctx, L, M, T, seg(t, SC.title[0], SC.title[1]));
+    else if (t < SC.depth[1]) { sceneDepth(ctx, L, M, T, seg(t, SC.depth[0], SC.depth[1])); out = seg(t, SC.depth[1] - 0.35, SC.depth[1]); }
+    else if (t < SC.read[1]) sceneRead(ctx, L, M, G, T, seg(t, SC.read[0], SC.read[1]));
+    else if (t < SC.split[1]) { sceneSplit(ctx, L, M, G, T, seg(t, SC.split[0], SC.split[1]), 1); out = seg(t, SC.split[1] - 0.45, SC.split[1]); }
+    else if (t < SC.flow[1]) { sceneFlow(ctx, L, M, T, seg(t, SC.flow[0], SC.flow[1]), t); out = seg(t, SC.flow[1] - 0.4, SC.flow[1]); }
+    else if (t < SC.mine[1]) { sceneMine(ctx, L, M, G, T, seg(t, SC.mine[0], SC.mine[1])); out = seg(t, SC.mine[1] - 0.4, SC.mine[1]); }
+    else sceneEnd(ctx, L, M, T, seg(t, SC.end[0], SC.end[1]));
+    if (out > 0) { ctx.globalAlpha = 1; ctx.fillStyle = rgba(C.bg, out); ctx.fillRect(0, 0, W, H); }
+    chrome(ctx, L, t, no);
+    ctx.restore();
+  }
+
+  // ---------- on-page player ----------
+  function mount(canvas, getModel, getLang) {
+    var ctx = canvas.getContext('2d');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var state = { t: reduce ? STILL : 0, playing: !reduce, last: 0, visible: true, hold: 0, raf: 0 };
+    function size() {
+      var r = canvas.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = Math.max(2, Math.round(r.width * dpr)), h = Math.max(2, Math.round(r.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    }
+    function paint() { var M = getModel(); if (M) draw(ctx, canvas.width, canvas.height, state.t, M, getLang()); }
+    function tick(now) {
+      state.raf = 0;
+      if (!state.playing) return;
+      var dt = state.last ? Math.min(0.1, (now - state.last) / 1000) : 0;
+      state.last = now;
+      if (state.visible && !document.hidden) {
+        if (state.t >= DUR) { state.hold += dt; if (state.hold > 2.6) { state.t = 0; state.hold = 0; } }
+        else state.t = Math.min(DUR, state.t + dt);
+        size(); paint();
+      }
+      state.raf = requestAnimationFrame(tick);
+    }
+    function play() { state.playing = true; state.last = 0; if (!state.raf) state.raf = requestAnimationFrame(tick); }
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { state.visible = es[0].isIntersecting; }, { threshold: 0.05 }).observe(canvas);
+    window.addEventListener('resize', function () { size(); paint(); });
+    size(); paint();
+    if (state.playing) play();
+    return {
+      replay: function () { state.t = 0; state.hold = 0; play(); },
+      refresh: function () { size(); paint(); },
+      seek: function (t) { state.playing = false; state.t = t; size(); paint(); },
+      state: state
+    };
+  }
+
+  // ---------- 9:16 영상으로 저장 ----------
+  function pickType() {
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
+    var types = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    for (var i = 0; i < types.length; i++) if (MediaRecorder.isTypeSupported(types[i])) return types[i];
+    return '';
+  }
+  function canRecord() {
+    var c = document.createElement('canvas');
+    return !!(c.captureStream && pickType());
+  }
+  function record(M, lang, on) {
+    var type = pickType();
+    var cv = document.createElement('canvas');
+    cv.width = 1080; cv.height = 1920;
+    if (!cv.captureStream || !type) { on.error('unsupported'); return null; }
+    var ctx = cv.getContext('2d');
+    draw(ctx, 1080, 1920, 0, M, lang);
+    var stream = cv.captureStream(30);
+    var rec, chunks = [], stopped = false, cancelled = false, raf = 0;
+    try { rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 8000000 }); } catch (e) { on.error('unsupported'); return null; }
+    rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onerror = function () { stopped = true; on.error('failed'); };
+    rec.onstop = function () {
+      stream.getTracks().forEach(function (tr) { tr.stop(); });
+      if (cancelled) return;
+      if (!chunks.length) { on.error('failed'); return; }
+      var blob = new Blob(chunks, { type: type.split(';')[0] });
+      on.done(blob, type.indexOf('mp4') >= 0 ? 'mp4' : 'webm');
+    };
+    var start = 0;
+    function frame(now) {
+      if (stopped) return;
+      if (!start) start = now;
+      var t = (now - start) / 1000;
+      draw(ctx, 1080, 1920, Math.min(t, DUR), M, lang);
+      on.progress(Math.min(1, t / (DUR + 0.4)));
+      if (t >= DUR + 0.4) { stopped = true; rec.stop(); return; }
+      raf = requestAnimationFrame(frame);
+    }
+    rec.start(1000);
+    raf = requestAnimationFrame(frame);
+    return { cancel: function () { if (stopped) return; stopped = true; cancelled = true; cancelAnimationFrame(raf); try { rec.stop(); } catch (e) {} } };
+  }
+
+  window.RebizStage = { DUR: DUR, SC: SC, STILL: STILL, TXT: TXT, GLYPHS: GLYPHS, buildModel: buildModel, draw: draw, mount: mount, record: record, canRecord: canRecord };
+})();
+
+</script>
+<script>
+// reversebusiness 볼거리: 해부 장면 재생과 영상 저장, 돈이 흐르는 구조도, 원본 뼈대와 내 버전 비교.
+// 의존성 없음. 리포트의 글은 textContent 로만 넣는다. 내 버전 미리보기는 스크립트가 꺼진 틀 안에서만 보인다.
+(function () {
+  'use strict';
+  var S = {
+    ko: {
+      stage_title: '해부 장면', stage_sub: '페이지의 구역을 뼈대로만 그려 층으로 벌립니다. 원본의 화면, 문구, 로고는 쓰지 않습니다.',
+      replay: '다시 재생', save_video: '영상으로 저장 (9:16)', saving: '영상을 만드는 중입니다. 이 탭을 열어 두세요.', cancel: '그만두기',
+      saved: '저장했습니다', no_rec: '이 브라우저에서는 영상 저장이 되지 않습니다. 최신 Chrome, Edge, Safari 에서 열어 주세요.', rec_fail: '영상을 만들지 못했습니다. 다시 눌러 주세요.',
+      flow_title: '돈이 흐르는 구조도', flow_sub_a: '다섯 마디 가운데 ', flow_sub_b: '. 점선은 아직 모르는 구간입니다.',
+      arrive: '유입', first_value: '첫 가치', signup: '가입', payment: '결제', 'return': '다시 오기',
+      observed: '관찰', inferred: '추정', unknown: '모름', missing: '리포트에 이 단계가 없습니다.',
+      cmp_title: '원본 뼈대에서 내 버전으로', cmp_sub: '배우는 것은 구역의 순서와 짜임뿐입니다. 문구, 이름, 색, 그림은 새로 만듭니다.',
+      cmp_a: '원본 뼈대', cmp_b: '내 버전', cmp_play: '전환 보기', not_taken: '가져오지 않음',
+      no_mine_t: '아직 만들지 않음', no_mine: '내 버전은 아직 없습니다. 리포트 6번 칸의 명세만 에이전트에게 넘겨 새로 만들게 한 뒤, 이렇게 다시 엽니다.', no_mine_cmd: 'rebiz view report.json --mine ./my-version',
+      no_skel: '이 리포트에는 구역 뼈대가 없어 다섯 단계로 대신 그렸습니다.',
+      attract: '데려오는 층', value: '가치를 주는 층', pay: '돈 받는 층', other: '그 밖', role_return: '다시 오게 하는 층',
+      motto: '모두를 위한 AI 교육', frame_title: '내 버전 미리보기', svc_title: '바깥 서비스', seen_flow: '흐름에서 봄', seen_code: '코드에서만 봄'
+    },
+    en: {
+      stage_title: 'Dissection', stage_sub: 'Sections are drawn as bare wireframes and pulled apart into layers. No screenshots, copy or logos of the original.',
+      replay: 'Replay', save_video: 'Save as video (9:16)', saving: 'Rendering the video. Keep this tab open.', cancel: 'Cancel',
+      saved: 'Saved', no_rec: 'This browser cannot save video. Open this page in a recent Chrome, Edge or Safari.', rec_fail: 'The video could not be made. Try again.',
+      flow_title: 'Money flow', flow_sub_a: 'Of five steps: ', flow_sub_b: '. Dashed links are still unknown.',
+      arrive: 'Arrive', first_value: 'First value', signup: 'Sign-up', payment: 'Payment', 'return': 'Return',
+      observed: 'OBSERVED', inferred: 'INFERRED', unknown: 'UNKNOWN', missing: 'The report has no entry for this step.',
+      cmp_title: 'From the skeleton to my version', cmp_sub: 'Only the order and arrangement of sections is learned. Copy, names, colors and images are made new.',
+      cmp_a: 'Original skeleton', cmp_b: 'My version', cmp_play: 'Play transition', not_taken: 'Not taken',
+      no_mine_t: 'Not made yet', no_mine: 'There is no version of my own yet. Hand only the cell 6 spec to your agent, let it build a new page, then open it again like this.', no_mine_cmd: 'rebiz view report.json --mine ./my-version',
+      no_skel: 'This report has no section skeleton, so the five steps are drawn instead.',
+      attract: 'Attract layer', value: 'Value layer', pay: 'Pay layer', other: 'Other', role_return: 'Return layer',
+      motto: 'AI education for everyone', frame_title: 'My version preview', svc_title: 'OUTSIDE SERVICES', seen_flow: 'seen in flow', seen_code: 'seen only in code'
+    }
+  };
+  var STAGES = ['arrive', 'first_value', 'signup', 'payment', 'return'];
+  var st = { report: null, lang: 'ko', jump: null, mine: null, model: null, player: null, rec: null, cmp: null, wired: false };
+
+  function $(id) { return document.getElementById(id); }
+  function t(k) { return (S[st.lang] && S[st.lang][k]) || S.ko[k] || k; }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = String(text); return n; }
+  function arr(v) { return Array.isArray(v) ? v : []; }
+  function str(v) { return typeof v === 'string' ? v : v == null ? '' : String(v); }
+  function reduced() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function roleName(role) { return role === 'return' ? t('role_return') : t(role); }
+
+  function staticText(lang) {
+    st.lang = lang === 'en' ? 'en' : 'ko';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-s]'), function (n) { n.textContent = t(n.getAttribute('data-s')); });
+  }
+
+  // ---------- 내 버전 미리보기 재료 ----------
+  function mineData() {
+    var d = window.__REBIZ__ && window.__REBIZ__.mine;
+    return d && typeof d === 'object' ? d : null;
+  }
+  function loadMine(done) {
+    var d = mineData();
+    if (!d) { st.mine = null; return done(); }
+    if (st.mine && st.mine.src === d) return done();
+    st.mine = { src: d, html: str(d.html), rects: d.rects && typeof d.rects === 'object' ? d.rects : {}, img: null };
+    if (!/^data:image\/(png|jpeg|webp);base64,/.test(str(d.image))) return done();
+    var img = new Image();
+    img.onload = function () { st.mine.img = img; done(); };
+    img.onerror = function () { done(); };
+    img.src = d.image;
+  }
+
+  // ---------- A. 해부 장면 ----------
+  function setMsg(text) { $('stage-msg').textContent = text || ''; }
+  function fileName(ext) {
+    var host = (st.model && st.model.host) || 'report';
+    return 'reversebusiness-' + host.replace(/[^a-z0-9.-]/gi, '-') + '.' + ext;
+  }
+  function startRecording() {
+    var R = window.RebizStage;
+    if (st.rec) { st.rec.cancel(); st.rec = null; $('rec').hidden = true; setMsg(''); $('stage-save').textContent = t('save_video'); return; }
+    if (!R.canRecord()) { setMsg(t('no_rec')); return; }
+    $('rec').hidden = false;
+    $('rec-fill').style.width = '0%';
+    $('rec-text').textContent = t('saving');
+    $('stage-save').textContent = t('cancel');
+    setMsg('');
+    st.rec = R.record(st.model, st.lang, {
+      progress: function (p) { $('rec-fill').style.width = Math.round(p * 100) + '%'; },
+      done: function (blob, ext) {
+        st.rec = null;
+        var name = fileName(ext);
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+        $('rec').hidden = true;
+        $('stage-save').textContent = t('save_video');
+        setMsg(t('saved') + ': ' + name + ' (' + (blob.size / 1048576).toFixed(1) + ' MB, 1080x1920)');
+        window.__rebizLastVideo = { name: name, size: blob.size, type: blob.type };
+      },
+      error: function (why) {
+        st.rec = null;
+        $('rec').hidden = true;
+        $('stage-save').textContent = t('save_video');
+        setMsg(why === 'unsupported' ? t('no_rec') : t('rec_fail'));
+      }
+    });
+    if (!st.rec) $('stage-save').textContent = t('save_video');
+  }
+
+  // ---------- B. 돈이 흐르는 구조도 ----------
+  function renderFlow() {
+    var r = st.report, box = $('flow'), detail = $('flow-detail');
+    box.textContent = '';
+    detail.hidden = true;
+    var steps = arr(((r.sections || {}).flow || {}).steps);
+    var nodes = STAGES.map(function (key) {
+      var step = steps.filter(function (x) { return x && x.stage === key; })[0];
+      var status = step && /^(observed|inferred|unknown)$/.test(step.status) ? step.status : 'unknown';
+      return { key: key, status: status, label: step ? str(step.label) : '', text: step ? str(step.text) : t('missing'), ev: step ? arr(step.evidence).map(str) : [] };
+    });
+    // 흐름이나 코드에서 본 바깥 서비스: 결제사는 결제 마디에, 분석 도구는 유입 마디에, 로그인 도구는 가입 마디에 붙인다.
+    var services = arr(((r.sections || {}).flow || {}).services).filter(function (x) { return x && arr(x.names).length; });
+    var attach = { payment: 'payment', analytics: 'arrive', auth: 'signup' };
+    var c = { observed: 0, inferred: 0, unknown: 0 };
+    nodes.forEach(function (n, i) {
+      c[n.status] += 1;
+      var card = el('button', 'fnode ' + n.status);
+      card.type = 'button';
+      card.setAttribute('aria-expanded', 'false');
+      var top = el('span', 'fnode-top');
+      top.appendChild(el('span', 'fnode-no', '0' + (i + 1)));
+      top.appendChild(el('span', 'st ' + n.status, t(n.status)));
+      card.appendChild(top);
+      card.appendChild(el('span', 'fnode-name', t(n.key)));
+      if (n.label && n.label !== t(n.key)) card.appendChild(el('span', 'fnode-label', n.label));
+      card.appendChild(el('span', 'fnode-text', n.text));
+      var mine = services.filter(function (x) { return attach[x.kind] === n.key; });
+      if (mine.length) {
+        var sv = el('span', 'fnode-svc');
+        mine.forEach(function (x) { arr(x.names).slice(0, 4).forEach(function (nm) { var chip = el('span', x.seen === 'code' ? 'code' : null, str(nm)); chip.title = t(x.seen === 'code' ? 'seen_code' : 'seen_flow'); sv.appendChild(chip); }); });
+        card.appendChild(sv);
+      }
+      if (n.ev.length) {
+        var evs = el('span', 'fnode-ev');
+        n.ev.slice(0, 4).forEach(function (id) { evs.appendChild(el('span', 'ev', id)); });
+        card.appendChild(evs);
+      }
+      card.addEventListener('click', function () {
+        var open = card.getAttribute('aria-expanded') === 'true';
+        Array.prototype.forEach.call(box.querySelectorAll('.fnode'), function (x) { x.setAttribute('aria-expanded', 'false'); });
+        if (open) { detail.hidden = true; return; }
+        card.setAttribute('aria-expanded', 'true');
+        detail.textContent = '';
+        var head = el('p', 'flow-detail-head');
+        head.appendChild(el('span', 'fnode-no', '0' + (i + 1)));
+        head.appendChild(el('b', null, t(n.key)));
+        head.appendChild(el('span', 'st ' + n.status, t(n.status)));
+        n.ev.forEach(function (id) {
+          var b = el('button', 'ev', id);
+          b.type = 'button';
+          b.addEventListener('click', function () { if (st.jump) st.jump(id); });
+          head.appendChild(b);
+        });
+        detail.appendChild(head);
+        detail.appendChild(el('p', 'flow-detail-text', n.text));
+        detail.hidden = false;
+      });
+      box.appendChild(card);
+      if (i < nodes.length - 1) {
+        var known = n.status !== 'unknown';
+        var link = el('span', 'flink ' + (known ? 'known' : 'unknown'));
+        link.setAttribute('aria-hidden', 'true');
+        link.appendChild(el('i'));
+        box.appendChild(link);
+      }
+    });
+    // 다음 마디가 모름이면 그 앞 선도 점선으로
+    var links = box.querySelectorAll('.flink');
+    nodes.forEach(function (n, i) { if (i > 0 && n.status === 'unknown' && links[i - 1]) links[i - 1].className = 'flink unknown'; });
+    var old = document.getElementById('flow-services');
+    if (old) old.remove();
+    if (services.length) {
+      var row = el('div', 'flow-services');
+      row.id = 'flow-services';
+      row.appendChild(el('span', 'flow-services-title', t('svc_title')));
+      services.forEach(function (x) {
+        var g = el('span', 'svc ' + (x.seen === 'code' ? 'code' : 'flow'));
+        g.appendChild(el('span', 'svc-kind', str(x.label || x.kind)));
+        arr(x.names).slice(0, 6).forEach(function (nm) { g.appendChild(el('span', 'svc-name', str(nm))); });
+        g.appendChild(el('span', 'svc-seen', t(x.seen === 'code' ? 'seen_code' : 'seen_flow')));
+        row.appendChild(g);
+      });
+      box.parentNode.insertBefore(row, detail);
+    }
+    $('flow-sub').textContent = t('flow_sub_a') + t('observed') + ' ' + c.observed + ' · ' + t('inferred') + ' ' + c.inferred + ' · ' + t('unknown') + ' ' + c.unknown + t('flow_sub_b');
+  }
+
+  // ---------- C. 원본 뼈대와 내 버전 ----------
+  function glyphSvg(kind) {
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 100 100');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    var G = (window.RebizStage && window.RebizStage.GLYPHS) || {};
+    var d = '';
+    (G[kind] || G.text || []).forEach(function (p) {
+      var x0 = p[1] * 100, y0 = p[2] * 100, x1 = p[3] * 100, y1 = p[4] * 100;
+      d += p[0] === 'b' ? 'M' + x0 + ' ' + y0 + 'H' + x1 + 'V' + y1 + 'H' + x0 + 'Z' : 'M' + x0 + ' ' + y0 + 'L' + x1 + ' ' + y1;
+    });
+    var path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('vector-effect', 'non-scaling-stroke');
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function renderCompare() {
+    var M = st.model, skel = $('cmp-skel'), mineBox = $('cmp-mine'), list = $('cmp-list'), range = $('cmp-range'), win = $('cmp-win'), page = $('cmp-page');
+    skel.textContent = ''; mineBox.textContent = ''; list.textContent = '';
+    var cmp = st.cmp = { blocks: [], frame: null, natW: 0, natH: 0, hasMine: false, mapped: false, timer: 0 };
+    var acc = 0;
+    M.blocks.forEach(function (b, i) {
+      var d = el('div', 'sk ' + b.role + (b.taken ? '' : ' untaken'));
+      d.appendChild(glyphSvg(b.kind));
+      d.appendChild(el('span', 'sk-no', (i < 9 ? '0' : '') + (i + 1)));
+      skel.appendChild(d);
+      cmp.blocks.push({ el: d, a0: acc, a1: acc + b.f, b: b });
+      acc += b.f;
+      var li = el('li', 'cmp-item ' + b.role + (b.taken ? '' : ' untaken'));
+      li.appendChild(el('span', 'cmp-no', (i < 9 ? '0' : '') + (i + 1)));
+      li.appendChild(el('span', 'cmp-name', b.name));
+      li.appendChild(el('span', 'cmp-role', b.taken ? roleName(b.role) : t('not_taken')));
+      li.addEventListener('mouseenter', function () { d.classList.add('hot'); });
+      li.addEventListener('mouseleave', function () { d.classList.remove('hot'); });
+      list.appendChild(li);
+    });
+    if (M.synthesized) { var note = el('li', 'cmp-note', t('no_skel')); list.appendChild(note); }
+
+    var html = st.mine && st.mine.html;
+    range.value = '0';
+    range.disabled = !html;
+    $('cmp-play').disabled = !html;
+    if (!html) {
+      var empty = el('div', 'cmp-empty');
+      empty.appendChild(el('p', 'cmp-empty-t', t('no_mine_t')));
+      empty.appendChild(el('p', 'cmp-empty-s', t('no_mine')));
+      empty.appendChild(el('code', 'cmp-empty-c', t('no_mine_cmd')));
+      mineBox.appendChild(empty);
+      mineBox.classList.add('is-empty');
+      layoutCompare();
+      return;
+    }
+    mineBox.classList.remove('is-empty');
+    cmp.hasMine = true;
+    var frame = document.createElement('iframe');
+    frame.className = 'cmp-frame';
+    frame.setAttribute('sandbox', 'allow-same-origin'); // 스크립트는 켜지 않는다
+    frame.setAttribute('title', t('frame_title'));
+    frame.setAttribute('tabindex', '-1');
+    frame.setAttribute('scrolling', 'no');
+    cmp.frame = frame;
+    cmp.natW = page.clientWidth < 520 ? 480 : 1100;
+    frame.style.width = cmp.natW + 'px';
+    frame.addEventListener('load', function () { measureMine(); });
+    frame.srcdoc = html;
+    mineBox.appendChild(frame);
+    layoutCompare();
+  }
+
+  function measureMine() {
+    var cmp = st.cmp;
+    if (!cmp || !cmp.frame) return;
+    var doc = null;
+    try { doc = cmp.frame.contentDocument; } catch (e) { doc = null; }
+    if (!doc || !doc.documentElement) { layoutCompare(); return; }
+    var h = Math.max(doc.documentElement.scrollHeight, doc.body ? doc.body.scrollHeight : 0);
+    cmp.natH = h;
+    cmp.frame.style.height = h + 'px';
+    cmp.mapped = false;
+    cmp.blocks.forEach(function (x) {
+      x.m0 = null;
+      var sel = st.report.skeleton && arr(st.report.skeleton.blocks)[x.b.i] ? str(arr(st.report.skeleton.blocks)[x.b.i].mine) : '';
+      if (!sel) return;
+      var node = null;
+      try { node = doc.querySelector(sel); } catch (e) { node = null; }
+      if (!node) return;
+      var rc = node.getBoundingClientRect();
+      var top = rc.top + (doc.defaultView ? doc.defaultView.pageYOffset : 0);
+      x.m0 = top / h; x.m1 = (top + rc.height) / h;
+      cmp.mapped = true;
+    });
+    layoutCompare();
+  }
+
+  function layoutCompare() {
+    var cmp = st.cmp;
+    if (!cmp) return;
+    var win = $('cmp-win'), page = $('cmp-page'), mineBox = $('cmp-mine');
+    var w = page.clientWidth;
+    if (!w) return;
+    var k = Number($('cmp-range').value) / 100;
+    var e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    var pageH;
+    if (cmp.hasMine && cmp.natH) {
+      var sc = w / cmp.natW;
+      cmp.frame.style.transform = 'scale(' + sc + ')';
+      pageH = cmp.natH * sc;
+    } else pageH = Math.max(win.clientHeight - 2, w * 1.6);
+    page.style.height = Math.round(pageH) + 'px';
+    var morph = cmp.mapped ? Math.min(1, e / 0.7) : 0;
+    var fadeSkel = cmp.hasMine ? Math.max(0, Math.min(1, (e - 0.5) / 0.4)) : 0;
+    cmp.blocks.forEach(function (x) {
+      var top = x.a0, bot = x.a1, op = 1 - fadeSkel;
+      if (cmp.mapped) {
+        if (x.m0 != null) { top = x.a0 + (x.m0 - x.a0) * morph; bot = x.a1 + (x.m1 - x.a1) * morph; }
+        else op = Math.max(0, 1 - e / 0.35);
+      }
+      x.el.style.top = (top * 100).toFixed(3) + '%';
+      x.el.style.height = Math.max(0, (bot - top) * 100).toFixed(3) + '%';
+      x.el.style.opacity = op.toFixed(3);
+    });
+    mineBox.style.opacity = cmp.hasMine ? Math.max(0, Math.min(1, (e - 0.3) / 0.5)).toFixed(3) : '1';
+    $('cmp-skel').style.pointerEvents = fadeSkel > 0.9 ? 'none' : '';
+  }
+
+  function playCompare() {
+    var cmp = st.cmp, range = $('cmp-range');
+    if (!cmp || !cmp.hasMine) return;
+    if (cmp.timer) { cancelAnimationFrame(cmp.timer); cmp.timer = 0; }
+    var from = Number(range.value) >= 99 ? 100 : 0, to = from === 0 ? 100 : 0;
+    if (reduced()) { range.value = String(to); layoutCompare(); return; }
+    var start = 0, dur = 2600;
+    function step(now) {
+      if (!start) start = now;
+      var p = Math.min(1, (now - start) / dur);
+      range.value = String(from + (to - from) * p);
+      layoutCompare();
+      cmp.timer = p < 1 ? requestAnimationFrame(step) : 0;
+    }
+    cmp.timer = requestAnimationFrame(step);
+  }
+
+  // ---------- 묶어서 그리기 ----------
+  function wire() {
+    if (st.wired) return;
+    st.wired = true;
+    $('stage-play').addEventListener('click', function () { if (st.player) st.player.replay(); });
+    $('stage-save').addEventListener('click', startRecording);
+    $('cmp-range').addEventListener('input', layoutCompare);
+    $('cmp-play').addEventListener('click', playCompare);
+    var again = 0;
+    window.addEventListener('resize', function () {
+      clearTimeout(again);
+      again = setTimeout(function () {
+        if (st.cmp && st.cmp.frame) {
+          var natW = $('cmp-page').clientWidth < 520 ? 480 : 1100;
+          if (natW !== st.cmp.natW) { st.cmp.natW = natW; st.cmp.frame.style.width = natW + 'px'; measureMine(); return; }
+        }
+        layoutCompare();
+      }, 120);
+    });
+  }
+
+  function render(report, lang, jump) {
+    st.report = report; st.jump = jump || null;
+    staticText(lang);
+    wire();
+    var R = window.RebizStage;
+    function build() {
+      st.model = R.buildModel(report, st.mine ? { rects: st.mine.rects, img: st.mine.img } : null, st.lang);
+      if (!st.player) st.player = R.mount($('stage'), function () { return st.model; }, function () { return st.lang; });
+      else st.player.refresh();
+      renderFlow();
+      renderCompare();
+    }
+    loadMine(function () { if (st.report === report) build(); });
+  }
+
+  window.RebizSections = { render: render, staticText: staticText, state: function () { return st; } };
+})();
+
+</script>
+</body>
+</html>

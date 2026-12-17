@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>런치패스 (LaunchPath) · 한국 창업가 단계별 사업 설계</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#" id="brand-home" class="brand">
+        <span class="brand-mark">LP</span>
+        <span class="brand-name">런치패스</span>
+        <span class="brand-tag">한국 창업가용</span>
+      </a>
+
+      <div class="topbar-status" aria-label="진행 현황">
+        <span id="badge-track" class="pill">IT · SaaS 트랙</span>
+        <span class="status-chip">점수 <strong id="top-score">0/100</strong></span>
+        <span class="status-chip">BEP <strong id="hero-bep-units">- 건</strong></span>
+        <span class="status-chip">체크 <strong id="hero-check-progress">0/8</strong></span>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="btn-export-md" class="btn btn-outline">설계서(.md) 저장</button>
+      </div>
+    </div>
+
+    <!-- Stepper Navigation -->
+    <div class="stepper-wrap">
+      <div class="container">
+        <nav id="sec-nav" class="stepper" aria-label="단계별 진행">
+          <button type="button" class="step-tab active" data-step="1">
+            <span class="step-badge">1</span>
+            <span class="step-title">트랙 선택</span>
+          </button>
+          <button type="button" class="step-tab" data-step="2">
+            <span class="step-badge">2</span>
+            <span class="step-title">수익·BEP 계산</span>
+          </button>
+          <button type="button" class="step-tab" data-step="3">
+            <span class="step-badge">3</span>
+            <span class="step-title">사업 설계 캔버스</span>
+          </button>
+          <button type="button" class="step-tab" data-step="4">
+            <span class="step-badge">4</span>
+            <span class="step-title">자금·공식 자료</span>
+          </button>
+          <button type="button" class="step-tab" data-step="5">
+            <span class="step-badge">5</span>
+            <span class="step-title">실행·문서화</span>
+          </button>
+          <button type="button" class="step-tab" data-step="6">
+            <span class="step-badge">6</span>
+            <span class="step-title">PPT 발표자료</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="wizard-main">
+    <div class="container">
+      <!-- STEP 1: Track & Overview -->
+      <section class="step-panel active" data-step="1">
+        <div id="sec-hero" class="hero-card card">
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <p class="eyebrow">STEP 1 · 예비 · 1인 · 초기 창업가 맞춤 설정</p>
+              <h1>문장보다 숫자와 고객 검증부터,<br />단계별로 완성하는 한국형 사업 설계</h1>
+              <p class="hero-desc">
+                5단계를 순서대로 따라가면 업종별 수익 산식, 손익분기점(BEP), 사업 설계 캔버스,
+                자금 조달 경로, 주간 실행 체크리스트까지 한 번에 정리됩니다.
+              </p>
+            </div>
+            <aside class="hero-summary-card" aria-label="현재 작업 요약">
+              <div class="summary-header">
+                <span>진행 요약</span>
+                <span class="pill" id="step-indicator-text">1 / 5 단계</span>
+              </div>
+              <ul class="summary-metrics">
+                <li>
+                  <span class="metric-label">월 손익분기점</span>
+                  <strong id="summary-bep-units">- 건</strong>
+                </li>
+                <li>
+                  <span class="metric-label">월 BEP 매출액</span>
+                  <strong id="hero-bep-sales">- 원</strong>
+                </li>
+                <li>
+                  <span class="metric-label">작성 방식</span>
+                  <strong>로컬 자동 저장</strong>
+                </li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+
+        <div id="sec-guide" class="step-block">
+          <div class="section-head">
+            <h2>내 창업 트랙을 먼저 선택하세요</h2>
+            <p>업종과 자금 성격에 따라 검증 기준과 추천 자금 경로가 자동으로 바뀝니다.</p>
+          </div>
+
+          <div class="track-selector" role="tablist" aria-label="창업 트랙">
+            <button type="button" class="track-btn active" data-track="saas">IT · SaaS · 앱</button>
+            <button type="button" class="track-btn" data-track="commerce">이커머스 · 브랜드</button>
+            <button type="button" class="track-btn" data-track="local">로컬 · 소상공인</button>
+            <button type="button" class="track-btn" data-track="rnd">R&amp;D · 딥테크</button>
+          </div>
+
+          <div class="guide-cards">
+            <article class="card">
+              <span class="step-num">포인트 01</span>
+              <h3>숫자·단위경제 먼저 검증</h3>
+              <p id="track-step1"></p>
+            </article>
+            <article class="card">
+              <span class="step-num">포인트 02</span>
+              <h3>문제-고객-해결책 캔버스</h3>
+              <p id="track-step2"></p>
+            </article>
+            <article class="card">
+              <span class="step-num">포인트 03</span>
+              <h3>자금 경로·주간 실행 연결</h3>
+              <p id="track-step3"></p>
+            </article>
+          </div>
+        </div>
+
+        <details id="sec-essentials" class="card fold-card">
+          <summary>참고 · 한국 창업가가 놓치기 쉬운 9가지 핵심 점검 보기</summary>
+          <div class="grid-3 fold-body">
+            <article class="mini-card">
+              <h4>01. 사용자와 지불자 분리</h4>
+              <p>쓰는 사람과 결제 결정자가 다르면 지불 동기를 따로 적습니다.</p>
+            </article>
+            <article class="mini-card">
+              <h4>02. 현재 대안의 손실</h4>
+              <p>엑셀·수기·외주에 드는 시간과 비용을 구체적 단위로 적습니다.</p>
+            </article>
+            <article class="mini-card">
+              <h4>03. 2주 내 검증 MVP</h4>
+              <p>완벽한 개발 전 랜딩페이지나 시제품으로 지불 의사를 테스트합니다.</p>
+            </article>
+            <article class="mini-card">
+              <h4>04. 구두 칭찬 vs 실제 결제</h4>
+              <p>호감 응답과 사전예약·계약금·파일럿 결제를 구분합니다.</p>
+            </article>
+            <article class="mini-card">
+              <h4>05. 한국 시장 산식</h4>
+              <p>국내 타겟 사업체·인구 수 × 객단가 산식으로 현실 시장을 씁니다.</p>
+            </article>
+            <article class="mini-card">
+              <h4>06. 인허가·법규 확인</h4>
+              <p>통신판매업, 전자금융, 식품·의료·위치정보 규제를 사전 확인합니다.</p>
+            </article>
+            <article class="mini-card">
+              <h4>07. 4대보험·세금 포함 고정비</h4>
+              <p>인건비 외 4대보험, 부가세, 결제 수수료까지 순수익에 반영합니다.</p>
+            </article>
+            <article class="mini-card">
+              <h4>08. 초기 10명 확보 채널</h4>
+              <p>광고 전 커뮤니티·콜드메일·방문 등 무료 확보 경로를 정합니다.</p>
+            </article>
+            <article class="mini-card">
+              <h4>09. 자금 성격과 조건</h4>
+              <p>출연금(정산·자부담), 융자(상환), 투자(희석) 중 우선순위를 정합니다.</p>
+            </article>
+          </div>
+        </details>
+
+        <div class="step-footer">
+          <span></span>
+          <button type="button" class="btn btn-primary btn-next" data-next="2">다음: 수익·BEP 계산하기 →</button>
+        </div>
+      </section>
+
+      <!-- STEP 2: Simulator -->
+      <section class="step-panel" data-step="2">
+        <div id="sec-simulator">
+          <div class="section-head">
+            <p class="eyebrow">STEP 2 · 숫자 검증</p>
+            <h2>한국형 단위경제 &amp; 손익분기점(BEP) 시뮬레이터</h2>
+            <p>글을 쓰기 전에 먼저 숫자가 맞는지 확인하세요. 입력값에 따라 공헌이익, BEP, 런웨이가 즉시 계산됩니다.</p>
+          </div>
+
+          <div class="sim-layout">
+            <form id="sim-form" class="sim-inputs card">
+              <div class="field">
+                <label for="sim-price">평균 객단가 / 월 구독료 (원)</label>
+                <input type="number" id="sim-price" min="0" step="1000" value="49000" />
+              </div>
+              <div class="field">
+                <label for="sim-var-rate">변동비율 (원가·PG/마켓 수수료·배송 등, %)</label>
+                <input type="number" id="sim-var-rate" min="0" max="99" step="1" value="18" />
+              </div>
+              <div class="field">
+                <label for="sim-cac">고객 1명당 마케팅 획득비용 CAC (원)</label>
+                <input type="number" id="sim-cac" min="0" step="1000" value="12000" />
+              </div>
+              <div class="field">
+                <label for="sim-fixed">월 고정비 (임차료·인건비·4대보험·툴 비용, 원)</label>
+                <input type="number" id="sim-fixed" min="0" step="100000" value="3500000" />
+              </div>
+              <div class="field">
+                <label for="sim-volume">목표 월 판매·구독 건수 (건)</label>
+                <input type="number" id="sim-volume" min="0" step="10" value="150" />
+              </div>
+              <div class="field">
+                <label for="sim-cash">현재 가용 초기 자금 (원)</label>
+                <input type="number" id="sim-cash" min="0" step="1000000" value="30000000" />
+              </div>
+            </form>
+
+            <div class="sim-results card">
+              <h3>실시간 계산 결과</h3>
+              <div class="result-grid">
+                <div class="result-box">
+                  <span>건당 공헌이익 (CAC 차감 전)</span>
+                  <strong id="res-cm">- 원</strong>
+                </div>
+                <div class="result-box">
+                  <span>건당 순기여이익 (CAC 반영)</span>
+                  <strong id="res-net-cm">- 원</strong>
+                </div>
+                <div class="result-box highlight">
+                  <span>월 손익분기점 (BEP)</span>
+                  <strong id="res-bep-units">- 건</strong>
+                </div>
+                <div class="result-box highlight">
+                  <span>월 BEP 매출액</span>
+                  <strong id="res-bep-sales">- 원</strong>
+                </div>
+                <div class="result-box">
+                  <span>목표 판매량 기준 월 영업손익</span>
+                  <strong id="res-profit">- 원</strong>
+                </div>
+                <div class="result-box">
+                  <span>적자 시 예상 런웨이</span>
+                  <strong id="res-runway">-</strong>
+                </div>
+              </div>
+              <p id="res-advice" class="advice-banner"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-footer">
+          <button type="button" class="btn btn-outline btn-prev" data-prev="1">← 이전: 트랙 선택</button>
+          <button type="button" class="btn btn-primary btn-next" data-next="3">다음: 사업 설계 캔버스 →</button>
+        </div>
+      </section>
+
+      <!-- STEP 3: Canvas -->
+      <section class="step-panel" data-step="3">
+        <div id="sec-structure">
+          <div class="section-head">
+            <p class="eyebrow">STEP 3 · 핵심 구조화</p>
+            <h2>실행형 사업 설계 캔버스</h2>
+            <p>앞 단계에서 확인한 숫자를 바탕으로 핵심 6개 항목만 내 말로 채우세요. 입력 내용은 브라우저에 자동 저장됩니다.</p>
+          </div>
+
+          <div class="canvas-grid">
+            <div class="card">
+              <label for="cv-name">프로젝트 / 서비스 가칭</label>
+              <input type="text" id="cv-name" placeholder="예: 동네 가게 단골 정산 도우미" />
+            </div>
+            <div class="card">
+              <label for="cv-who">핵심 타겟 고객 (1그룹만 좁혀서)</label>
+              <input type="text" id="cv-who" placeholder="예: 월 매출 3천만 원 이하 1인 카페·디저트 매장 사장님" />
+            </div>
+            <div class="card">
+              <label for="cv-problem">고객이 겪는 구체적 손실·불편</label>
+              <textarea id="cv-problem" rows="3"
+                placeholder="예: 배달앱·카드사·현금영수증 정산이 제각각이라 매달 세무 정리와 원가 계산에 6시간 이상 소비"></textarea>
+            </div>
+            <div class="card">
+              <label for="cv-solution">핵심 해결책 및 2주 MVP 범위</label>
+              <textarea id="cv-solution" rows="3"
+                placeholder="예: 포스·배달 정산 CSV를 올리면 재료비 비율과 순이익을 1분 만에 요약해 주는 웹 도구"></textarea>
+            </div>
+            <div class="card">
+              <label for="cv-revenue">과금 모델 및 목표 가격</label>
+              <textarea id="cv-revenue" rows="2" placeholder="예: 매장당 월 29,000원 구독 (첫 14일 무료 체험)"></textarea>
+            </div>
+            <div class="card">
+              <label for="cv-hypothesis">이번 주 검증할 핵심 가설</label>
+              <textarea id="cv-hypothesis" rows="2"
+                placeholder="예: 사장님 10명에게 시제품을 보여주면 최소 3명이 월 29,000원 사전 신청을 한다"></textarea>
+            </div>
+          </div>
+
+          <div class="canvas-actions">
+            <button type="button" id="btn-reset-canvas" class="btn btn-outline">캔버스 초기화</button>
+          </div>
+        </div>
+
+        <div class="step-footer">
+          <button type="button" class="btn btn-outline btn-prev" data-prev="2">← 이전: 수익·BEP 계산</button>
+          <button type="button" class="btn btn-primary btn-next" data-next="4">다음: 자금·공식 자료 →</button>
+        </div>
+      </section>
+
+      <!-- STEP 4: Funding & Official Sources -->
+      <section class="step-panel" data-step="4">
+        <div id="sec-checkpoints">
+          <div class="section-head">
+            <p class="eyebrow">STEP 4 · 자금과 근거 연결</p>
+            <h2>한국 창업 자금 경로 &amp; 공식 자료원</h2>
+            <p>내 창업 단계에 맞는 자금 성격을 고르고, 통계와 공고 원문은 공식 포털에서 직접 확인하세요.</p>
+          </div>
+
+          <div class="table-wrap card">
+            <table>
+              <thead>
+                <tr>
+                  <th>자금 유형</th>
+                  <th>적합 단계</th>
+                  <th>핵심 평가 기준</th>
+                  <th>주의할 점</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>정부 창업지원사업 (예창패·초창패)</td>
+                  <td>예비 ~ 창업 3년 이내</td>
+                  <td>문제의 시급성, 팀 실행 역량, 고용·매출 성장성</td>
+                  <td>자부담금(현금·현물)과 정산 규정, 중복수혜 제한 확인</td>
+                </tr>
+                <tr>
+                  <td>정책자금 융자 (중진공·소진공·신보/기보)</td>
+                  <td>사업자 등록 및 초기 매출 발생</td>
+                  <td>대표자 신용, 업력·매출 증빙, 기술·사업성 평가</td>
+                  <td>상환 의무가 있는 부채이므로 월 고정비에 이자·원금 반영 필수</td>
+                </tr>
+                <tr>
+                  <td>엔젤 · 시드 투자</td>
+                  <td>초기 트랙션 및 높은 확장성</td>
+                  <td>시장 크기, 재방문율·성장률, 팀의 독점적 강점</td>
+                  <td>지분 희석과 마일스톤 압박, 단위경제 개선 계획 필요</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="sec-sources" class="step-block">
+          <h3>공식 자료원 연결 허브</h3>
+          <div class="grid-4">
+            <a class="source-card" href="https://www.k-startup.go.kr/" target="_blank" rel="noopener noreferrer">
+              <strong>K-Startup 창업지원포털</strong>
+              <span>정부 창업지원사업 공고 및 공식 양식 확인</span>
+            </a>
+            <a class="source-card" href="https://kosis.kr/" target="_blank" rel="noopener noreferrer">
+              <strong>KOSIS 국가통계포털</strong>
+              <span>시장 규모, 사업체 수, 업종별 통계표 조회</span>
+            </a>
+            <a class="source-card" href="https://www.bizinfo.go.kr/" target="_blank" rel="noopener noreferrer">
+              <strong>기업마당</strong>
+              <span>중앙부처·지자체별 지원사업 통합 검색</span>
+            </a>
+            <a class="source-card" href="https://www.law.go.kr/" target="_blank" rel="noopener noreferrer">
+              <strong>국가법령정보센터</strong>
+              <span>업종별 인허가 및 현행 법령 확인</span>
+            </a>
+          </div>
+
+          <div class="card notices-box">
+            <div class="notices-head">
+              <div>
+                <h4>최근 1개월 모집중 공고 리스트 (K-Startup · 2026-12-02 기준)</h4>
+                <p>공개된 모집중 공고 중 최근 등록(11월 말~12월 초) 및 접수 중인 항목입니다.</p>
+              </div>
+              <input type="text" id="notice-search" class="notice-search" placeholder="공고명·기관 검색..." />
+            </div>
+            <div class="notice-filters" role="tablist" aria-label="공고 분류">
+              <button type="button" class="notice-filter-btn active" data-cat="all">전체</button>
+              <button type="button" class="notice-filter-btn" data-cat="space">입주·공간</button>
+              <button type="button" class="notice-filter-btn" data-cat="biz">사업화·오픈이노베이션</button>
+              <button type="button" class="notice-filter-btn" data-cat="event">네트워킹·상담·행사</button>
+              <button type="button" class="notice-filter-btn" data-cat="org">주관기관·기타</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>분류</th>
+                    <th>모집 공고명</th>
+                    <th>주관/기관</th>
+                    <th>마감일</th>
+                    <th>원문</th>
+                  </tr>
+                </thead>
+                <tbody id="notice-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="sec-principles" class="step-block">
+          <h3>근거와 추정을 가르는 4가지 원칙</h3>
+          <div class="grid-4">
+            <article class="mini-card">
+              <h4>관찰과 가설 분리</h4>
+              <p>확인한 인터뷰·결제 사실과 앞으로 검증할 목표 수치를 구분해 적습니다.</p>
+            </article>
+            <article class="mini-card">
+              <h4>산식 동반 표기</h4>
+              <p>목표 매출 숫자만 적지 않고 ‘유료 고객 × 단가 × 개월’ 산식을 남깁니다.</p>
+            </article>
+            <article class="mini-card">
+              <h4>원문 출처·기준연도</h4>
+              <p>통계 인용 시 기관명, 통계표 제목, 기준연도, 확인 날짜를 기록합니다.</p>
+            </article>
+            <article class="mini-card">
+              <h4>행동 단위 검증</h4>
+              <p>설문보다 유료 파일럿, 사전예약 등 실제 행동으로 가설을 확인합니다.</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="step-footer">
+          <button type="button" class="btn btn-outline btn-prev" data-prev="3">← 이전: 사업 설계 캔버스</button>
+          <button type="button" class="btn btn-primary btn-next" data-next="5">다음: 실행·내보내기 →</button>
+        </div>
+      </section>
+
+      <!-- STEP 5: Checklist & Export -->
+      <section class="step-panel" data-step="5">
+        <div id="sec-checklist">
+          <div class="section-head">
+            <p class="eyebrow">STEP 5 · 최종 점검 및 문서 저장</p>
+            <h2>주간 실행 체크리스트 &amp; 설계서 내보내기</h2>
+            <p>체크리스트를 점검하고, 지금까지 입력한 수치와 캔버스를 마크다운 파일로 저장하세요.</p>
+          </div>
+
+          <div class="card score-card" id="sec-score">
+            <div class="score-head">
+              <div>
+                <span class="eyebrow">실시간 사업계획서 진단</span>
+                <h3>완성도 및 사업성 점수</h3>
+              </div>
+              <div class="score-total-box">
+                <strong id="score-total">0</strong><span>/ 100점</span>
+                <span id="score-grade" class="pill">초안</span>
+              </div>
+            </div>
+            <div id="score-bars" class="score-bars"></div>
+            <div class="score-tips-wrap">
+              <strong>바로 올릴 수 있는 개선 포인트</strong>
+              <ul id="score-tips" class="score-tips"></ul>
+            </div>
+          </div>
+
+          <div class="step5-grid">
+            <div class="card checklist-card">
+              <div class="progress-row">
+                <span id="check-summary">0 / 8 완료</span>
+                <div class="progress-bar">
+                  <div id="check-bar" class="progress-fill"></div>
+                </div>
+              </div>
+              <ul id="checklist-items" class="checklist">
+                <li><label><input type="checkbox" data-key="c1" /> 타겟 고객 10명과 직접 인터뷰하고 불편 빈도를 기록했다</label></li>
+                <li><label><input type="checkbox" data-key="c2" /> 단위경제 시뮬레이터에서 월 BEP 판매량과 런웨이를 확인했다</label></li>
+                <li><label><input type="checkbox" data-key="c3" /> 무료 테스트 또는 사전예약 페이지를 열어 실제 전환율을 봤다</label></li>
+                <li><label><input type="checkbox" data-key="c4" /> 시장 통계 수치마다 기관명·통계표명·기준연도를 붙였다</label></li>
+                <li><label><input type="checkbox" data-key="c5" /> 업종 관련 인허가·통신판매업·개인정보 규정을 확인했다</label></li>
+                <li><label><input type="checkbox" data-key="c6" /> 지원할 공고의 자격·제외 대상·자부담 비율을 원문에서 확인했다</label></li>
+                <li><label><input type="checkbox" data-key="c7" /> 팀원·외주 역할 분담과 부족한 역량 충원 계획을 적었다</label></li>
+                <li><label><input type="checkbox" data-key="c8" /> 지인·멘토 1명 이상에게 3분 내 핵심이 이해되는지 피드백을 받았다</label></li>
+              </ul>
+            </div>
+
+            <div class="card export-preview-card">
+              <div class="preview-header">
+                <h3>자동 생성된 사업계획서</h3>
+                <div class="preview-tabs" role="tablist">
+                  <button type="button" class="preview-tab active" data-mode="rendered">문서 보기</button>
+                  <button type="button" class="preview-tab" data-mode="markdown">마크다운 원문</button>
+                </div>
+              </div>
+              <div id="plan-rendered" class="plan-rendered"></div>
+              <pre id="md-preview" class="md-preview hidden"></pre>
+              <div class="canvas-actions">
+                <button type="button" id="btn-print-pdf" class="btn btn-primary">인쇄 / PDF 저장</button>
+                <button type="button" id="btn-export-md-step5" class="btn btn-outline">.md 파일 다운로드</button>
+                <button type="button" id="btn-copy-md" class="btn btn-outline">마크다운 복사 (노션용)</button>
+                <span id="copy-status" class="status-msg" role="status" aria-live="polite"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="sec-faq" class="step-block">
+          <h3>자주 묻는 질문</h3>
+          <div class="faq-list">
+            <details class="card">
+              <summary>입력한 사업 아이디어와 수치는 외부 서버로 전송되나요?</summary>
+              <p>아니요. 런치패스는 별도 회원가입이나 외부 서버 전송 없이 사용자의 브라우저(localStorage)에만 데이터를 저장합니다.</p>
+            </details>
+            <details class="card">
+              <summary>작성한 내용을 노션이나 문서 프로그램으로 옮길 수 있나요?</summary>
+              <p>오른쪽의 ‘마크다운 복사’ 또는 ‘.md 파일 다운로드’를 누르면 시뮬레이터 수치와 캔버스 내용이 정리된 문서를 바로 붙여넣을 수 있습니다.</p>
+            </details>
+          </div>
+        </div>
+
+        <div class="step-footer">
+          <button type="button" class="btn btn-outline btn-prev" data-prev="4">← 이전: 자금·공식 자료</button>
+          <button type="button" class="btn btn-primary btn-next" data-next="6">다음: PPT 발표자료 만들기 →</button>
+        </div>
+      </section>
+
+      <!-- STEP 6: PPT Pitch Deck -->
+      <section class="step-panel" data-step="6">
+        <div id="sec-ppt">
+          <div class="section-head ppt-head">
+            <div>
+              <p class="eyebrow">STEP 6 · 마크다운 기반 자동 슬라이드 변환</p>
+              <h2>사업계획서 PPT 발표자료 (10장)</h2>
+              <p>5단계 마크다운 사업계획서를 발표용 슬라이드 10장으로 자동 재구성했습니다.</p>
+            </div>
+            <div class="ppt-toolbar">
+              <button type="button" id="btn-download-pptx" class="btn btn-primary">.pptx 파일 다운로드</button>
+              <button type="button" id="btn-ppt-fullscreen" class="btn btn-outline">전체화면 발표</button>
+            </div>
+          </div>
+
+          <div class="ppt-workspace">
+            <div class="ppt-thumbs card" id="ppt-thumbs" aria-label="슬라이드 목록"></div>
+
+            <div class="ppt-stage-wrap">
+              <div id="ppt-stage" class="ppt-stage card">
+                <div class="slide-topbar">
+                  <span id="slide-tag">01 · 표지</span>
+                  <span id="slide-counter">1 / 10</span>
+                </div>
+                <div id="slide-body" class="slide-body"></div>
+                <div class="slide-footer-bar">
+                  <span id="slide-track-label"></span>
+                  <span>런치패스 · IR &amp; 사업계획서 발표자료</span>
+                </div>
+              </div>
+
+              <div class="ppt-controls">
+                <button type="button" id="btn-slide-prev" class="btn btn-outline">◀ 이전 슬라이드</button>
+                <span id="slide-nav-label" class="slide-nav-label">1 / 10</span>
+                <button type="button" id="btn-slide-next" class="btn btn-primary">다음 슬라이드 ▶</button>
+              </div>
+
+              <div class="card speaker-notes-card">
+                <strong>발표자 메모 (Speaker Notes)</strong>
+                <p id="slide-notes"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-footer">
+          <button type="button" class="btn btn-outline btn-prev" data-prev="5">← 이전: 실행·문서화</button>
+          <button type="button" class="btn btn-ghost btn-next" data-next="1">1단계로 돌아가기</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>런치패스 (LaunchPath) · 한국 창업가용 단계별 사업 설계 코파일럿</span>
+      <span>로컬 저장 기반 · 외부 서버 전송 없음</span>
+    </div>
+  </footer>
+
+  <script src="./pptx-export.js"></script>
+  <script src="./app.js"></script>
+</body>
+
+</html>

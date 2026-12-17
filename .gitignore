@@ -1,0 +1,9 @@
+# reversebusiness raw evidence (do not publish)
+rebiz-out/source.json
+rebiz-out/requests.json
+rebiz-out/evidence/
+
+# OS / editor / dependencies
+.DS_Store
+Thumbs.db
+node_modules/
