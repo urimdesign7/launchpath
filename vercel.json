@@ -1,0 +1,10 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/launchpath/index.html" },
+    { "source": "/style.css", "destination": "/launchpath/style.css" },
+    { "source": "/app.js", "destination": "/launchpath/app.js" },
+    { "source": "/pptx-export.js", "destination": "/launchpath/pptx-export.js" },
+    { "source": "/firebase-config.js", "destination": "/launchpath/firebase-config.js" },
+    { "source": "/firebase-db.js", "destination": "/launchpath/firebase-db.js" }
+  ]
+}
