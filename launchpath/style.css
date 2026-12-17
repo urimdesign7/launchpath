@@ -641,8 +641,20 @@ th {
   color: var(--muted);
 }
 
+.notices-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-sm {
+  padding: 7px 12px;
+  font-size: 0.82rem;
+}
+
 .notice-search {
-  width: 240px !important;
+  width: 220px !important;
   max-width: 100%;
 }
 

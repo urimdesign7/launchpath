@@ -60,11 +60,33 @@
     };
   }
 
+  let dbSaveTimer = null;
+  function updateDbChip(text) {
+    const el = document.getElementById("db-status-chip");
+    if (el) el.innerHTML = `저장 <strong>${escapeHtml(text)}</strong>`;
+  }
+
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
       // ignore storage errors
+    }
+
+    if (window.LaunchPathDB && window.LaunchPathDB.isConfigured) {
+      clearTimeout(dbSaveTimer);
+      updateDbChip("동기화 중...");
+      dbSaveTimer = setTimeout(async () => {
+        const res = typeof evaluateBusinessPlan === "function" ? evaluateBusinessPlan() : { total: 0 };
+        const ok = await window.LaunchPathDB.savePlan({
+          track: state.track,
+          sim: state.sim,
+          canvas: state.canvas,
+          checks: state.checks,
+          score: res.total
+        });
+        updateDbChip(ok ? "Firestore" : "로컬");
+      }, 800);
     }
   }
 
@@ -996,14 +1018,59 @@
     { cat: "org", catLabel: "주관기관·기타", title: "민간기업 분야 우수인재 특별귀화 추천 신청 모집 공고", org: "창업진흥원", reg: "-", end: "2026-12-31", url: "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=176286" }
   ];
 
+  let activeNotices = RECENT_NOTICES;
   let noticeCat = "all";
   let noticeQuery = "";
+
+  function filterExpired(list) {
+    const today = new Date().toISOString().slice(0, 10);
+    return (list || []).filter((n) => !n.end || n.end === "상시/확인필요" || n.end >= today);
+  }
+
+  async function fetchLiveNotices() {
+    const metaEl = document.getElementById("notice-meta-text");
+    if (metaEl) metaEl.textContent = "K-Startup 실시간 공고를 불러오는 중...";
+
+    try {
+      const res = await fetch("/api/notices");
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.items) && data.items.length > 0) {
+          activeNotices = filterExpired(data.items);
+          const ts = data.fetchedAt ? new Date(data.fetchedAt).toLocaleString("ko-KR") : "방금 전";
+          if (metaEl) {
+            metaEl.textContent = `실시간 K-Startup 공고 ${activeNotices.length}건 (${ts} 기준${data.cached ? " · Firestore 캐시" : ""})`;
+          }
+          renderNotices();
+          return;
+        }
+      }
+    } catch {
+      // fallback below
+    }
+
+    if (window.LaunchPathDB && window.LaunchPathDB.isConfigured) {
+      const cached = await window.LaunchPathDB.loadCachedNotices();
+      if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
+        activeNotices = filterExpired(cached.items);
+        if (metaEl) metaEl.textContent = `Firestore 캐시 공고 ${activeNotices.length}건 (접수 가능 항목)`;
+        renderNotices();
+        return;
+      }
+    }
+
+    activeNotices = filterExpired(RECENT_NOTICES);
+    if (metaEl) {
+      metaEl.textContent = `기본 내장 스냅샷 중 마감 전 공고 ${activeNotices.length}건 (배포 환경에서 /api/notices 실시간 연동)`;
+    }
+    renderNotices();
+  }
 
   function renderNotices() {
     const tbody = document.getElementById("notice-tbody");
     if (!tbody) return;
     const q = noticeQuery.trim().toLowerCase();
-    const filtered = RECENT_NOTICES.filter((n) => {
+    const filtered = activeNotices.filter((n) => {
       const catOk = noticeCat === "all" || n.cat === noticeCat;
       const qOk = !q || n.title.toLowerCase().includes(q) || n.org.toLowerCase().includes(q);
       return catOk && qOk;
@@ -1028,6 +1095,11 @@
       .join("");
   }
 
+  const refreshNoticesBtn = document.getElementById("btn-refresh-notices");
+  if (refreshNoticesBtn) {
+    refreshNoticesBtn.addEventListener("click", fetchLiveNotices);
+  }
+
   document.querySelectorAll(".notice-filter-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       noticeCat = btn.dataset.cat;
@@ -1046,10 +1118,41 @@
     });
   }
 
+  async function initCloudSync() {
+    if (!window.LaunchPathDB || !window.LaunchPathDB.isConfigured) {
+      updateDbChip("로컬");
+      return;
+    }
+    const status = await window.LaunchPathDB.init();
+    if (!status.enabled) {
+      updateDbChip("로컬");
+      return;
+    }
+    updateDbChip("Firestore");
+    const remote = await window.LaunchPathDB.loadPlan();
+    if (remote) {
+      if (remote.track) state.track = remote.track;
+      if (remote.sim) state.sim = { ...state.sim, ...remote.sim };
+      if (remote.canvas) state.canvas = { ...state.canvas, ...remote.canvas };
+      if (remote.checks) state.checks = remote.checks;
+      Object.entries(simFields).forEach(([k, el]) => {
+        if (state.sim[k] !== undefined) el.value = state.sim[k];
+      });
+      Object.entries(canvasFields).forEach(([k, el]) => {
+        el.value = state.canvas[k] || "";
+      });
+      renderTrack();
+      renderSimulator();
+      renderChecklist();
+      renderScoreCard();
+    }
+  }
+
   renderTrack();
   renderSimulator();
   renderChecklist();
   renderScoreCard();
-  renderNotices();
+  fetchLiveNotices();
+  initCloudSync();
   goToStep(state.step || 1);
 })();

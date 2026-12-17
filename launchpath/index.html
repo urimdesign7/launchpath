@@ -22,6 +22,7 @@
         <span class="status-chip">점수 <strong id="top-score">0/100</strong></span>
         <span class="status-chip">BEP <strong id="hero-bep-units">- 건</strong></span>
         <span class="status-chip">체크 <strong id="hero-check-progress">0/8</strong></span>
+        <span id="db-status-chip" class="status-chip">저장 <strong>로컬</strong></span>
       </div>
 
       <div class="topbar-actions">
@@ -372,10 +373,13 @@
           <div class="card notices-box">
             <div class="notices-head">
               <div>
-                <h4>최근 1개월 모집중 공고 리스트 (K-Startup · 2026-12-02 기준)</h4>
-                <p>공개된 모집중 공고 중 최근 등록(11월 말~12월 초) 및 접수 중인 항목입니다.</p>
+                <h4>실시간 모집중 공고 (K-Startup 연동)</h4>
+                <p id="notice-meta-text">실시간 공고를 불러오는 중입니다...</p>
               </div>
-              <input type="text" id="notice-search" class="notice-search" placeholder="공고명·기관 검색..." />
+              <div class="notices-controls">
+                <button type="button" id="btn-refresh-notices" class="btn btn-outline btn-sm">실시간 새로고침</button>
+                <input type="text" id="notice-search" class="notice-search" placeholder="공고명·기관 검색..." />
+              </div>
             </div>
             <div class="notice-filters" role="tablist" aria-label="공고 분류">
               <button type="button" class="notice-filter-btn active" data-cat="all">전체</button>
@@ -576,6 +580,8 @@
     </div>
   </footer>
 
+  <script src="./firebase-config.js"></script>
+  <script src="./firebase-db.js"></script>
   <script src="./pptx-export.js"></script>
   <script src="./app.js"></script>
 </body>

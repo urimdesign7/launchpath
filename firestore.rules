@@ -1,0 +1,124 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users/{uid}/plans
+    // Document ID: {planId}
+    // Fields:
+    //   - track: string (required, enum: 'saas' | 'commerce' | 'local' | 'rnd')
+    //   - sim: map (required, exact keys: price, varRate, cac, fixed, volume, cash; each int|float >= 0)
+    //   - canvas: map (required, exact keys: name, who, problem, solution, revenue, hypothesis; each string <= 2000 chars)
+    //   - checks: map (required, size <= 100)
+    //   - score: int | float (required, 0 <= score <= 100)
+    //   - updatedAt: timestamp (required, must equal request.time)
+    //
+    // Collection: notices_cache
+    // Document ID: {docId}
+    // Access: Public read-only cache of K-Startup notices; all client writes denied (Admin SDK only).
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isNonNegativeNumber(val) {
+      return (val is int || val is float) && val >= 0;
+    }
+
+    function isBoundedString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidSim(sim) {
+      let simKeys = ['price', 'varRate', 'cac', 'fixed', 'volume', 'cash'];
+      return sim is map &&
+             sim.keys().hasOnly(simKeys) &&
+             sim.keys().hasAll(simKeys) &&
+             isNonNegativeNumber(sim.price) &&
+             isNonNegativeNumber(sim.varRate) &&
+             isNonNegativeNumber(sim.cac) &&
+             isNonNegativeNumber(sim.fixed) &&
+             isNonNegativeNumber(sim.volume) &&
+             isNonNegativeNumber(sim.cash);
+    }
+
+    function isValidCanvas(canvas) {
+      let canvasKeys = ['name', 'who', 'problem', 'solution', 'revenue', 'hypothesis'];
+      return canvas is map &&
+             canvas.keys().hasOnly(canvasKeys) &&
+             canvas.keys().hasAll(canvasKeys) &&
+             isBoundedString(canvas.name, 2000) &&
+             isBoundedString(canvas.who, 2000) &&
+             isBoundedString(canvas.problem, 2000) &&
+             isBoundedString(canvas.solution, 2000) &&
+             isBoundedString(canvas.revenue, 2000) &&
+             isBoundedString(canvas.hypothesis, 2000);
+    }
+
+    function isValidPlan(data) {
+      let allowedKeys = ['track', 'sim', 'canvas', 'checks', 'score', 'updatedAt'];
+      return hasOnlyAllowedFields(allowedKeys) &&
+             hasRequiredFields(allowedKeys) &&
+             data.track is string &&
+             data.track in ['saas', 'commerce', 'local', 'rnd'] &&
+             isValidSim(data.sim) &&
+             isValidCanvas(data.canvas) &&
+             data.checks is map &&
+             data.checks.size() <= 100 &&
+             (data.score is int || data.score is float) &&
+             data.score >= 0 &&
+             data.score <= 100 &&
+             data.updatedAt is timestamp &&
+             data.updatedAt == request.time;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // User-owned business plans: strict owner-only access + schema validation
+    match /users/{uid}/plans/{planId} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidPlan(request.resource.data);
+      allow update: if isOwner(uid) && isValidPlan(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    // Cached K-Startup notices: public read, backend/Admin SDK write only
+    match /notices_cache/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Default deny-all fallback
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
